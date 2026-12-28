@@ -1,0 +1,184 @@
+id,module,test
+BP-0092-a,packages/sdk/src/constants.ts; packages/sdk/scripts/sync-news-profiles.ts,packages/sdk/test/math.test.ts::loads reference and development news pool profiles from shared fixtures; keeps the committed news profiles snapshot in sync with shared fixtures when present
+BP-0100-a,packages/sdk/src/constants.ts; packages/sdk/scripts/sync-news-profiles.ts,packages/sdk/test/math.test.ts::loads reference and development news pool profiles from shared fixtures; keeps the committed news profiles snapshot in sync with shared fixtures when present
+BP-0165-a,packages/content/src/documents.ts; packages/content/src/lint.ts,packages/content/test/lint.test.ts::passes cleanly for a conformant claim submission
+BP-0210-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains"
+BP-0210-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-0250-a,packages/sdk/src/math.ts,packages/sdk/test/math.test.ts::derives roundRewardFloorWei from target size and per-seat fee
+BP-0265-a,packages/sdk/src/chain/pools.ts,
+BP-0266-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
+BP-0276-a,packages/content/src/documents.ts,
+BP-0277-a,packages/content/src/documents.ts,
+BP-0278-a,packages/content/src/documents.ts,
+BP-0279-a,packages/content/src/documents.ts,
+BP-0280-a,packages/content/src/documents.ts,
+BP-0281-a,packages/content/src/documents.ts,
+BP-0285-a,packages/content/src/defaultNewsPool.ts,
+BP-0290-a,packages/content/src/canonical.ts; packages/content/src/defaultNewsPool.ts; packages/content/src/client.ts,
+BP-0301-a,packages/content/src/documents.ts,
+BP-0302-a,packages/content/src/documents.ts,
+BP-0303-a,packages/content/src/documents.ts,
+BP-0304-a,packages/content/src/documents.ts,
+BP-0305-a,packages/content/src/documents.ts,
+BP-0306-a,packages/content/src/documents.ts,
+BP-0307-a,packages/content/src/documents.ts,
+BP-0315-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
+BP-0323-b,packages/sdk/src/feed.ts,
+BP-0327-a,packages/content/src/documents.ts,
+BP-0328-a,packages/content/src/documents.ts,
+BP-0329-a,packages/content/src/documents.ts,
+BP-0330-a,packages/content/src/documents.ts,
+BP-0331-a,packages/content/src/documents.ts,
+BP-0332-a,packages/content/src/documents.ts,packages/content/test/lint.test.ts::reports mismatches and states that on-chain values are authoritative
+BP-0333-a,packages/content/src/documents.ts,packages/content/test/lint.test.ts::reports mismatches and states that on-chain values are authoritative
+BP-0334-a,packages/content/src/documents.ts,
+BP-0335-a,packages/content/src/documents.ts,
+BP-0336-a,packages/content/src/documents.ts,
+BP-0344-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
+BP-0366-a,packages/sdk/src/chain/claims.ts,
+BP-0378-a,packages/sdk/src/chain/claims.ts,packages/sdk/test/chain-claims.test.ts::keeps every revision and presents the current one; reports pending bond adjustments and withdrawals only while they exist
+BP-0379-a,packages/sdk/src/chain/claims.ts,
+BP-0380-a,packages/sdk/src/chain/claims.ts,
+BP-0384-a,packages/sdk/src/chain/claims.ts,
+BP-0389-a,packages/sdk/src/chain/claims.ts,
+BP-0390-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
+BP-0407-a,packages/content/src/documents.ts,
+BP-0408-a,packages/content/src/documents.ts,
+BP-0411-a,packages/content/src/documents.ts,
+BP-0412-a,packages/content/src/documents.ts,
+BP-0413-a,packages/content/src/documents.ts,
+BP-0423-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
+BP-0443-a,packages/sdk/src/projection/reducer.ts,packages/indexer/test/projection.test.ts::recomputes queued challenge positions after cancellation and activation
+BP-0553-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts,packages/indexer/test/server.test.ts::serves every route in INDEXER_ROUTES with valid wire encoding and response schema
+BP-0583-a,packages/sdk/src/read-source.ts; packages/sdk/src/types.ts; packages/sdk/src/feed.ts,
+BP-0584-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts; packages/sdk/src/feed.ts,"packages/indexer/test/projection.test.ts::isolates mixed-head deployments, propagates real timestamps and pool lag, and skips undeployed snapshots"
+BP-0585-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts; packages/sdk/src/feed.ts,"packages/indexer/test/projection.test.ts::isolates mixed-head deployments, propagates real timestamps and pool lag, and skips undeployed snapshots"
+BP-0586-a,packages/sdk/src/read-source.ts; packages/sdk/src/types.ts; packages/sdk/src/feed.ts,
+BP-0587-a,packages/sdk/src/read-source.ts; packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::matches the blueprint vector (10, 20, 20, 40) exactly"
+BP-0592-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::matches the blueprint vector (10, 20, 20, 40) exactly"
+BP-0607-a,packages/sdk/src/chain/pools.ts,"packages/sdk/test/chain-handle.test.ts::answers a pool through failover as the chain, with its ledger budget and no health"
+BP-0619-a,packages/sdk/src/chain/pools.ts,"packages/sdk/test/chain-handle.test.ts::answers a pool through failover as the chain, with its ledger budget and no health"
+BP-0627-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/sdk/test/feed.test.ts::orders by relevance alone when all main-feed confidences tie without applying recency
+BP-0628-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/indexer/test/server.test.ts::serves every route in INDEXER_ROUTES with valid wire encoding and response schema
+BP-0629-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/sdk/test/feed.test.ts::orders by relevance alone when all main-feed confidences tie without applying recency
+BP-0630-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/sdk/test/feed.test.ts::orders by relevance alone when all main-feed confidences tie without applying recency
+BP-0631-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-0632-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-0633-a,packages/sdk/src/feed.ts; packages/sdk/src/read-source.ts; packages/sdk/src/projection/reducer.ts; packages/indexer/src/projection/store.ts,"packages/indexer/test/projection.test.ts::isolates mixed-head deployments, propagates real timestamps and pool lag, and skips undeployed snapshots"
+BP-0641-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,
+BP-0653-a,packages/sdk/src/chain/pools.ts,"packages/sdk/test/chain-handle.test.ts::answers a pool through failover as the chain, with its ledger budget and no health"
+BP-0665-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
+BP-0666-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,packages/content/test/gateway-client.test.ts::publishes JSON to both gateways and verifies redundancy target
+BP-0667-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
+BP-0668-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
+BP-0672-a,packages/indexer/src/server/content-search.ts; packages/indexer/src/server/http-server.ts,"packages/indexer/test/content-search.test.ts::searches verified ClaimManifest headline, summary, propositions, and tags with gateway fallback; packages/indexer/test/server.test.ts::augments /v1/search with verified ClaimManifest resolution over local gateway"
+BP-0673-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts; packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::matches the blueprint vector (10, 20, 20, 40) exactly"
+BP-0674-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts; packages/sdk/src/feed.ts,"packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
+BP-0675-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts; packages/indexer/src/cli.ts; packages/indexer/src/projection/follower.ts,"packages/indexer/test/projection.test.ts::isolates mixed-head deployments, propagates real timestamps and pool lag, and skips undeployed snapshots; packages/indexer/test/server.test.ts::preserves readModel base.lagBlocks across multi-deployment heads and adds serveStaleBlocks delta"
+BP-0676-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts,"packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
+BP-0685-a,packages/sdk/src/chain/handle.ts; packages/sdk/src/failover.ts,
+BP-0724-b,packages/sdk/src/feed.ts,
+BP-0728-e,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
+BP-0728-f,packages/sdk,
+BP-0728-h,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains"
+BP-0751-e,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+BP-0753-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains"
+BP-0765-a,packages/sdk/src/chain/challenges.ts,"packages/sdk/test/chain-challenges.test.ts::reports a settled challenge once, with the dispute's final ruling"
+BP-0821-a,packages/sdk/src/write/reads.ts,
+BP-0847-a,packages/content/src/documents.ts,
+BP-0851-f,packages/content/src/lint.ts,
+BP-0851-h,packages/content/src/lint.ts,packages/content/test/lint.test.ts::reports structural errors that block publication
+BP-0851-i,packages/content/src/lint.ts,packages/content/test/lint.test.ts::reports structural errors that block publication
+BP-0851-j,packages/content/src/lint.ts,packages/content/test/lint.test.ts::reports structural errors that block publication
+BP-0851-k,packages/content/src/lint.ts,packages/content/test/lint.test.ts::emits semantic warnings without blocking publication
+BP-0898-a,packages/sdk/src/feed.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-0901-a,packages/sdk/src/feed.ts,
+BP-0922-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+BP-0983-a,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+BP-1002-a,packages/sdk/src/projection/reducer.ts,packages/indexer/test/projection.test.ts::keeps a confiscated leak pending through quorum failure until the seat settles
+BP-1003-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
+BP-1010-l,packages/sdk/src/feed.ts,
+BP-1018-h,packages/sdk/src/feed.ts,
+BP-1026-m,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
+BP-1026-n,packages/sdk,
+BP-1026-o,packages/sdk/src/feed.ts,
+BP-1026-q,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+BP-1026-r,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+BP-1045-a,packages/sdk/src/write/reads.ts; packages/sdk/src/chain/entitlements.ts,"packages/sdk/test/chain-entitlements.test.ts::turns a refunded contribution into a claimable entitlement, then a claimed one; reports jury fees owed to any owner, with null entitlement when nothing is owed"
+BP-1045-b,packages/sdk/src/write/reads.ts; packages/sdk/src/chain/entitlements.ts,"packages/sdk/test/chain-entitlements.test.ts::turns a refunded contribution into a claimable entitlement, then a claimed one; reports jury fees owed to any owner, with null entitlement when nothing is owed"
+BP-1045-c,packages/sdk/src/write/reads.ts; packages/sdk/src/chain/entitlements.ts,"packages/sdk/test/chain-entitlements.test.ts::turns a refunded contribution into a claimable entitlement, then a claimed one; reports jury fees owed to any owner, with null entitlement when nothing is owed; shows a locked contribution as a payment but not yet an entitlement"
+BP-1045-d,packages/sdk/src/write/reads.ts; packages/sdk/src/chain/entitlements.ts,packages/sdk/test/writeBindings.test.ts::successful receipt does not imply fee payment: only the configured ledger's event for this owner counts; appeal collections pair receipt events with the matching ordered occurrences and reject other deployments
+BP-1045-e,packages/sdk/src/chain/entitlements.ts,
+BP-1065-b,packages/sdk/src/chain/pools.ts; packages/sdk/src/projection/reducer.ts,
+BP-1085-a,packages/sdk/src/write/calls.ts,
+BP-1086-a,packages/sdk/src/write/calls.ts,
+BP-1093-a,packages/sdk/src/feed.ts,
+BP-1093-b,packages/sdk/src/feed.ts,
+BP-1106-b,packages/sdk/src/feed.ts,
+BP-1110-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains"
+BP-1113-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+BP-1128-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+BP-1129-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+BP-1130-a,packages/sdk/src/feed.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/chain/claims.ts,"packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score; packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
+BP-1130-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+BP-1132-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+BP-1134-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+BP-1138-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+BP-1138-c,packages/sdk,
+BP-1138-d,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
+BP-1138-e,packages/sdk/src/chain/claims.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/feed.ts,"packages/sdk/test/chain-claims.test.ts::keeps every revision and presents the current one; packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
+BP-1138-f,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+BP-1138-g,packages/sdk/src/feed.ts; packages/sdk/src/projection/reducer.ts,"packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
+BP-1140-a,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested; accrues linearly while Live and pauses or terminates in other states
+BP-1140-b,packages/sdk/src/feed.ts; packages/sdk/src/math.ts,"packages/sdk/test/feed.test.ts::matches the blueprint vector (10, 20, 20, 40) exactly"
+BP-1140-c,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::returns an empty map for an empty set
+BP-1140-d,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::returns 1/2 for every claim when all scores tie
+BP-1142-a,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-1142-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-1144-a,packages/sdk/src/feed.ts; packages/sdk/src/math.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-1145-a,packages/sdk/src/feed.ts; packages/sdk/src/math.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-1147-a,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::orders by relevance alone when all main-feed confidences tie without applying recency; packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-1193-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+BP-1193-b,packages/sdk/src/feed.ts; packages/sdk/src/projection/reducer.ts,"packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score; packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
+BP-1193-c,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment; packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+BP-1193-d,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
+BP-1194-a,packages/sdk/src/feed.ts,
+BP-1242-b,packages/sdk/src/feed.ts,
+BP-1261-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+BP-1282-a,packages/indexer/src/projection/follower.ts; packages/indexer/src/projection/store.ts,"packages/indexer/test/follower.test.ts::detects chain rollback on height drop and fork hash change and replays from deploymentBlock; packages/indexer/test/anvil-integration.test.ts::indexes deployed contracts over HTTP, recovers from evm_revert, and replays deterministically"
+BP-1283-a,packages/sdk/src/chain/handle.ts; packages/sdk/src/chain/detail.ts,packages/sdk/test/chain-detail.test.ts::assembles the claim page through failover from views and the event projection
+BP-1292-a,packages/sdk/src/chain/handle.ts; packages/sdk/src/chain/detail.ts,packages/sdk/test/chain-detail.test.ts::assembles the claim page through failover from views and the event projection
+BP-1293-a,,packages/indexer/test/server.test.ts::reports lag accurately when chain head advances past headBlock
+BP-1293-b,,packages/content/test/gateway-client.test.ts::falls back when the first gateway is unavailable or times out
+BP-1293-c,,packages/indexer/test/server.test.ts::reports lag accurately when chain head advances past headBlock
+BP-1298-a,packages/sdk/src/failover.ts,
+BP-1322-d,packages/sdk/src/deployment.ts,
+BP-1354-c,packages/sdk/src/feed.ts,
+BP-1381-a,packages/sdk/src/write/calls.ts,
+BP-1383-a,packages/indexer/src/projection/store.ts,
+FP-0244-b,packages/content/src/defaultNewsPool.ts,
+FP-0244-d,packages/sdk/src/feed.ts,
+FP-0270-o,packages/sdk/src/projection/reducer.ts,
+FP-0358-d,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
+FP-0358-e,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+FP-0358-f,packages/sdk,
+FP-0358-h,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+FP-0358-i,packages/sdk/src/feed.ts,
+FP-0358-j,packages/sdk/src/feed.ts,
+FP-0403-g,packages/sdk/src/feed.ts,
+FP-0413-b,packages/sdk/src/feed.ts,
+FP-0535-a,packages/sdk/src/feed.ts,
+FP-0535-b,packages/sdk/src/feed.ts,
+USER-0002-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+USER-0002-b,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+USER-0002-c,packages/sdk/src/feed.ts; packages/sdk/src/projection/reducer.ts,"packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score; packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
+USER-0002-d,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+USER-0003-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+USER-0004-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
+USER-0006-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+USER-0007-a,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
+USER-0008-a,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
+USER-0009-a,packages/sdk/src/feed.ts; packages/sdk/src/math.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+USER-0009-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::orders by relevance alone when all main-feed confidences tie without applying recency; packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+USER-0011-a,packages/sdk/src/failover.ts,"packages/sdk/test/failover.test.ts::preserves reported multi-deployment lag, recomputes provenance at response block, and classifies terminal rounds"
+USER-0011-b,packages/sdk/src/failover.ts,

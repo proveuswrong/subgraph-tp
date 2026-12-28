@@ -1,9 +1,12 @@
-# Truth Post
+# Truth Post indexer
 
-A local reference implementation of Truth Post, a news-curation protocol that keeps accuracy and
-relevance apart: authors bond content-addressed claims with ether, challengers dispute them before
-an external decentralized dispute resolution (DDR) provider, and drafted curators who stake a
-utility token score relevance in a commit and reveal game.
+The read service of the Truth Post reference implementation, with the shared client library and
+content library it is built on.
+
+Truth Post is a news-curation protocol that keeps accuracy and relevance apart: authors bond
+content-addressed claims with ether, challengers dispute them before an external decentralized
+dispute resolution (DDR) provider, and drafted curators who stake a utility token score relevance
+in a commit and reveal game.
 
 This is a research prototype for local development. Running it validates nothing about the
 protocol's incentives, decentralization, security or readiness for production. It uses synthetic
@@ -21,85 +24,55 @@ Truth Post blueprint governs news-specific rules, and the public-goods companion
 its source record governs public-goods rules only and is consulted for shared decisions. The
 report on the 2023 deployment is historical context, not the target.
 
+## The three repositories
+
+The reference implementation is three repositories: the contracts (with the protocol documents:
+requirement traceability, open questions and limitations), this one, and the webapp (the
+interface, the local stack and the end-to-end tests).
+
+`packages/sdk` and `packages/content` are shared with the webapp, which carries a copy. This
+repository holds the origin: change them here, then synchronize the copy from the webapp
+repository, which records the commit it was taken from.
+
+The webapp's local stack finds a checkout of this repository through the `TRUTH_POST_INDEXER_DIR`
+environment variable, set to the `packages/indexer` directory here.
+
 ## Requirements
 
-pnpm 10 and Foundry. pnpm runs every script on the Node version pinned in the workspace file.
+pnpm 10. pnpm runs every script on the Node version pinned in the workspace file. Foundry and a
+checkout of the contracts repository are needed only for the tests that deploy to a local chain
+and for regenerating the contract bindings.
 
 ```sh
 pnpm install --frozen-lockfile
-git submodule update --init
-pnpm --filter @truth-post/e2e exec playwright install chromium
-```
-
-The last line downloads the browser the end-to-end tests drive; reading the application needs
-only your own browser.
-
-## Run it locally
-
-```sh
-pnpm dev
-```
-
-This starts a local chain, deploys the contracts, starts two content gateways and two indexers,
-seeds a synthetic scenario of 24 claims across three pools, and serves the interface. It prints
-the addresses when everything is ready and stops everything it started on Ctrl-C.
-
-| Service | Default address |
-|---|---|
-| Interface | http://127.0.0.1:28570 |
-| Chain | http://127.0.0.1:28545 |
-| Content gateways | http://127.0.0.1:28551 and 28552 |
-| Indexers | http://127.0.0.1:28561 and 28562 |
-
-`TRUTH_POST_PORT_OFFSET` shifts every port by the same amount. `pnpm dev --reset` discards the
-previous local state first, as `pnpm --filter @truth-post/stack stack:reset` does on its own; `--once` starts, seeds and exits; `--no-seed`, `--no-indexers` and
-`--no-web` leave a part out.
-
-While it runs, from another terminal:
-
-```sh
-pnpm --filter @truth-post/stack stack:time 3600        # advance local chain time by an hour
-pnpm --filter @truth-post/stack stack:fault idx1 fail   # make the first indexer fail
-pnpm --filter @truth-post/stack stack:fault idx1 stale 5
-pnpm --filter @truth-post/stack stack:fault gw1 corrupt # make the first gateway return wrong bytes
-pnpm --filter @truth-post/stack stack:fault idx1 reset  # clear the faults of one service
-```
-
-Reading needs no wallet. To act, connect an injected wallet on the local chain or, on the local
-chain only, pick one of the synthetic accounts the interface offers.
-
-## Tests
-
-```sh
-pnpm test:contracts                          # Forge: unit, integration, fuzz and invariant tests
-pnpm test:ts                                 # packages, interface logic and stack tooling
-pnpm --filter @truth-post/e2e test:protocol  # indexer answers against direct chain reads
-pnpm test:e2e                                # browser journeys on a seeded stack
 pnpm typecheck && pnpm lint
+pnpm test
 ```
 
-The last three test commands start and stop their own local stack on separate ports.
+Tests that need the contracts are skipped by name unless the `TRUTH_POST_CONTRACTS_DIR`
+environment variable is set; the README of the contracts repository says what to set it to.
+With the same variable set, `pnpm gen:abis` regenerates the committed contract bindings.
 
-## Why these tools
+## Run an indexer
 
-- Foundry: tests, fuzzing and invariants are written in the language of the contracts, and the
-  local chain and deployment script come from the same toolchain.
-- A pnpm workspace of TypeScript that Node runs directly: no build step between packages, one
-  lockfile, exact pins and a release-age gate on every dependency.
-- React with Vite for the interface, and no router, wallet or component library: the application
-  owns those few hundred lines instead of tracking three more dependencies.
-- viem as the only chain library, shared by the client library, indexer and interface.
-- Playwright for browser tests, because it owns the browser process it starts.
+```sh
+pnpm --filter @truth-post/indexer start --deployment <deployment record> --rpc-url <url> \
+  --port <port> --data-dir <directory> --gateway-url <content gateway>
+```
 
-[docs/decisions.md](docs/decisions.md) has the full list with reasons.
+It follows the chain from the deployment block, rebuilds its read model after a rollback, and
+serves the versioned read API defined in the client library. It holds no authority: any instance
+can be stopped, replaced or rebuilt from the chain. The webapp repository's local stack starts
+two of them for you.
 
-## Documents
+## Layout
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): the parts, what each owns and what holds at each boundary.
-- [docs/traceability.md](docs/traceability.md): every requirement of the pinned specification
-  with its source, module, test and status.
-- [docs/reconciliation.md](docs/reconciliation.md): each apparent gap or contradiction, classified
-  as resolved by a shared decision, resolved only for public goods, or open.
-- [docs/open-questions.md](docs/open-questions.md): the unresolved specification decisions and the
-  paths blocked behind them.
-- [docs/limitations.md](docs/limitations.md): what the implementation does not do.
+- `packages/indexer`: the chain follower, the store and the HTTP server.
+- `packages/sdk`: contract bindings, the event projection, direct chain reads, transaction
+  preparation, the read API contract and the single definition of feed eligibility and ranking.
+- `packages/content`: canonical documents, content identifiers, policy schemas and the local
+  content gateway.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) maps the parts. [docs/traceability-evidence.csv](docs/traceability-evidence.csv)
+lists, by requirement identifier, the modules and tests here that the traceability matrix kept
+with the contracts counts as evidence.
