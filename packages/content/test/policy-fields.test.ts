@@ -125,10 +125,11 @@ describe("article body identifier", () => {
 	it("blocks publication when the identifier is empty", async () => {
 		const articleBody = {
 			schema: DOCUMENT_SCHEMAS.articleBody,
-			format: "markdown",
+			format: "markdown" as const,
 			title: "Berth 9 opens",
 			body: "Berth 9 opened to container traffic on 2026-12-10.",
 		};
+		const articleBodyCid = (await cidFromJson(articleBody)).cid;
 		const manifest = {
 			schema: DOCUMENT_SCHEMAS.claimManifest,
 			claimTemplateVersion: DEFAULT_NEWS_CLAIM_TEMPLATE.templateVersion,
@@ -138,20 +139,20 @@ describe("article body identifier", () => {
 			language: "en",
 			propositions: [{ id: "p1", statement: articleBody.body }],
 			timeframe: { description: "2026-12-10" },
-			articleBodyCid: (await cidFromJson(articleBody)).cid,
-			initialEvidenceCids: [],
+			articleBodyCid,
+			initialEvidenceCids: [articleBodyCid],
 			revision: 1,
 			previousManifestCid: null,
 			publishedAt: "2026-12-10T10:15:00Z",
 		};
-		const lint = (articleBodyCid: string) =>
+		const lint = (identifier: string) =>
 			lintClaimSubmission({
-				manifest: { ...manifest, articleBodyCid },
+				manifest: { ...manifest, articleBodyCid: identifier },
 				articleBody,
 				template: DEFAULT_NEWS_CLAIM_TEMPLATE,
 				evidencePolicy: DEFAULT_NEWS_EVIDENCE_POLICY,
 			});
-		assert.equal(lint(manifest.articleBodyCid).canPublish, true);
+		assert.equal(lint(articleBodyCid).canPublish, true);
 		const report = lint("");
 		assert.equal(report.canPublish, false);
 		assert.deepEqual(
