@@ -14,12 +14,14 @@ import {
 	buildRouteUrl,
 	createIndexerClient,
 	createInMemoryReadSource,
+	type DeploymentConfig,
 	INDEXER_ROUTES,
 	IndexerHttpError,
 	type IndexerRouteKey,
 	type InMemoryDataset,
 	type ReadSource,
 } from "@truth-post/sdk";
+import { createProjectionStore } from "../src/projection/index.ts";
 import { createContentSearchResolver } from "../src/server/content-search.ts";
 import {
 	createIndexerServer,
@@ -27,6 +29,10 @@ import {
 	type IndexerServerHandle,
 } from "../src/server/http-server.ts";
 import type { ReadModel } from "../src/server/read-model.ts";
+import {
+	fixtureBlockTimestamp,
+	makeDeployment,
+} from "./helpers/rpc-fixtures.ts";
 
 const FIXTURE_EVM_CHAIN_ID = 31337;
 const DEPLOYMENT_ID = `${FIXTURE_EVM_CHAIN_ID}:0x0000000000000000000000000000000000000001`;
@@ -485,49 +491,50 @@ describe("Indexer HTTP server conformance and fault switches", () => {
 		}
 	});
 
-	it("preserves readModel base.lagBlocks across multi-deployment heads and adds serveStaleBlocks delta", async () => {
-		const baseLag = 3n;
-		const staleBlocks = 2;
-		const multiDepHead = 1322n;
-		const staleHead = multiDepHead - BigInt(staleBlocks);
-		const liveSource = createInMemoryReadSource(
-			createTestDataset(multiDepHead),
-		);
-		const staleSource = createInMemoryReadSource(createTestDataset(staleHead));
-		const multiDepReadModel: ReadModel = {
-			...liveSource,
-			async getHealth() {
-				const base = await liveSource.getHealth();
-				return {
-					...base,
-					headBlock: multiDepHead,
-					chainHeadBlock: multiDepHead,
-					lagBlocks: baseLag,
-				};
-			},
-			getSnapshotAt(blockNumber: bigint): ReadSource | null {
-				return blockNumber === staleHead ? staleSource : null;
-			},
-		};
+	it("reports the largest deployment lag when mixed-head deployments serve stale blocks", async () => {
+		const laggingDeployment = makeDeployment("dep-lagging", 0);
+		const syncedDeployment = makeDeployment("dep-synced", 1);
+		const store = createProjectionStore({
+			deployments: [laggingDeployment, syncedDeployment],
+			resolveBlockTimestamp: async (_deploymentId, blockNumber) =>
+				fixtureBlockTimestamp(blockNumber),
+		});
+		const recordHeads = (
+			{ deploymentId }: DeploymentConfig,
+			headBlock: bigint,
+			chainHeadBlock: bigint,
+		) =>
+			store.recordLogs(
+				deploymentId,
+				[],
+				headBlock,
+				fixtureBlockTimestamp(headBlock),
+				chainHeadBlock,
+			);
+		recordHeads(laggingDeployment, 322n, 325n);
+		recordHeads(syncedDeployment, 1_322n, 1_322n);
 
-		const multiServer = await createIndexerServer({
-			readModel: multiDepReadModel,
+		const mixedHeadServer = await createIndexerServer({
+			readModel: store,
 			port: 0,
 			enableFaultSwitches: true,
 		});
 		try {
-			const client = createIndexerClient({ baseUrl: multiServer.baseUrl });
-			const baseHealth = await client.getHealth();
-			assert.equal(baseHealth.headBlock, multiDepHead);
-			assert.equal(baseHealth.chainHeadBlock, multiDepHead);
-			assert.equal(baseHealth.lagBlocks, baseLag);
-
-			await client.setFaults({ serveStaleBlocks: staleBlocks });
-			const staleHealth = await client.getHealth();
-			assert.equal(staleHealth.headBlock, staleHead);
-			assert.equal(staleHealth.lagBlocks, baseLag + BigInt(staleBlocks));
+			const client = createIndexerClient({ baseUrl: mixedHeadServer.baseUrl });
+			for (const { serveStaleBlocks, headBlock, lagBlocks } of [
+				{ serveStaleBlocks: 0, headBlock: 1_322n, lagBlocks: 3n },
+				{ serveStaleBlocks: 2, headBlock: 1_320n, lagBlocks: 3n },
+				{ serveStaleBlocks: 5, headBlock: 1_317n, lagBlocks: 5n },
+			]) {
+				await client.setFaults({ serveStaleBlocks });
+				const health = await client.getHealth();
+				assert.deepEqual(
+					[health.lastError, health.headBlock, health.lagBlocks],
+					[null, headBlock, lagBlocks],
+				);
+			}
 		} finally {
-			await multiServer.close();
+			await mixedHeadServer.close();
 		}
 	});
 

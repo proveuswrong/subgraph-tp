@@ -4,7 +4,6 @@ import {
 	createIndexerClient,
 	DEVELOPMENT_NEWS_POOL_DEFAULTS,
 	type DeploymentConfig,
-	parseDeploymentConfig,
 	unixSecondsToIso,
 	WAD,
 } from "@truth-post/sdk";
@@ -32,11 +31,9 @@ import {
 } from "../src/projection/index.ts";
 import { createIndexerServer } from "../src/server/index.ts";
 import {
-	buildFixtureDeploymentAddresses,
-	buildFixtureDevelopmentAdapters,
 	buildPoolConfig,
 	encodeContractEventPayload,
-	LOCAL_ANVIL_CHAIN_ID,
+	makeDeployment,
 } from "./helpers/rpc-fixtures.ts";
 
 const ADDRESSES = {
@@ -48,28 +45,6 @@ const ADDRESSES = {
 	backer2: "0x1000000000000000000000000000000000000006" as Address,
 	receiver1: "0x1000000000000000000000000000000000000007" as Address,
 } as const;
-
-const BASE_DEPLOYMENT_ADDRESS_PREFIX = 0x2000;
-const DEPLOYMENT_ADDRESS_STRIDE = 0x100;
-
-function makeDeployment(
-	deploymentId: string,
-	offset: number,
-	deploymentBlock = 10,
-): DeploymentConfig {
-	return parseDeploymentConfig({
-		deploymentId,
-		label: `Test ${deploymentId}`,
-		profile: "development",
-		chainId: LOCAL_ANVIL_CHAIN_ID,
-		deploymentBlock,
-		newsPoolId: 1,
-		developmentAdapters: buildFixtureDevelopmentAdapters(),
-		addresses: buildFixtureDeploymentAddresses(
-			BASE_DEPLOYMENT_ADDRESS_PREFIX + offset * DEPLOYMENT_ADDRESS_STRIDE,
-		),
-	});
-}
 
 function makeRawLog(
 	deployment: DeploymentConfig,

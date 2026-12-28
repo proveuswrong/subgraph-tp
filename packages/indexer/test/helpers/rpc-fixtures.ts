@@ -4,6 +4,8 @@ import {
 	DEPLOYMENT_ADDRESS_KEYS,
 	DEVELOPMENT_ADAPTER_KEYS,
 	DEVELOPMENT_NEWS_POOL_DEFAULTS,
+	type DeploymentConfig,
+	parseDeploymentConfig,
 } from "@truth-post/sdk";
 import { contracts } from "@truth-post/sdk/abis";
 import {
@@ -26,6 +28,8 @@ const LOCALHOST = "127.0.0.1";
 const JSON_RPC_VERSION = "2.0";
 const JSON_RPC_SERVER_ERROR_CODE = -32000;
 const DEFAULT_JSON_RPC_ID = 1;
+const BASE_DEPLOYMENT_ADDRESS_PREFIX = 0x2000;
+const DEPLOYMENT_ADDRESS_STRIDE = 0x100;
 export const LOCAL_ANVIL_CHAIN_ID = 31337;
 export const FIXTURE_BASE_TIMESTAMP = 1_700_000_000n;
 export const FIXTURE_SECONDS_PER_BLOCK = 12n;
@@ -51,6 +55,25 @@ export function buildFixtureDevelopmentAdapters(): Record<string, boolean> {
 		adapters[key] = true;
 	}
 	return adapters;
+}
+
+export function makeDeployment(
+	deploymentId: string,
+	offset: number,
+	deploymentBlock = 10,
+): DeploymentConfig {
+	return parseDeploymentConfig({
+		deploymentId,
+		label: `Test ${deploymentId}`,
+		profile: "development",
+		chainId: LOCAL_ANVIL_CHAIN_ID,
+		deploymentBlock,
+		newsPoolId: 1,
+		developmentAdapters: buildFixtureDevelopmentAdapters(),
+		addresses: buildFixtureDeploymentAddresses(
+			BASE_DEPLOYMENT_ADDRESS_PREFIX + offset * DEPLOYMENT_ADDRESS_STRIDE,
+		),
+	});
 }
 
 export interface RpcLogRecord {

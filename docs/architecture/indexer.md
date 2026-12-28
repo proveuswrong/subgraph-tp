@@ -25,7 +25,9 @@ with optional follow-pause, historical snapshot and claim-listing hooks). Opt-in
 (`failRequests`, `stopFollowing`, `serveStaleBlocks`) are held in per-server memory and mutated over
 `POST /v1/admin/faults`; the boundary rejects fault mutations with `403` unless explicitly enabled
 at server startup, and rejects `stopFollowing` or positive `serveStaleBlocks` when unsupported by
-the read model. Verified claim-manifest search fetches `ClaimManifest` blobs through
+the read model. Health reports the served view's lag as the larger of the read model's own lag and
+the overall chain head minus the served head; for `ProjectionStore` that is the maximum across
+tracked deployments. Verified claim-manifest search fetches `ClaimManifest` blobs through
 `@truth-post/content`'s verify-before-use client and caches immutable verified manifests in
 per-resolver memory.
 
