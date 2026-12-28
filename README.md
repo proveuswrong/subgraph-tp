@@ -76,3 +76,7 @@ two of them for you.
 [ARCHITECTURE.md](ARCHITECTURE.md) maps the parts. [docs/traceability-evidence.csv](docs/traceability-evidence.csv)
 lists, by requirement identifier, the modules and tests here that the traceability matrix kept
 with the contracts counts as evidence.
+
+## Licence
+
+[MIT](LICENSE).
