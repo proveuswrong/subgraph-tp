@@ -49,7 +49,9 @@ when no indexer is healthy; feed listings are indexer-only.
 `packages/indexer` follows the chain, applies the client library's event projection, and serves
 the result over the API contract defined in the client library. It runs as its own process. It
 holds no authority: any instance can be replaced or rebuilt, and a reader treats a stale or
-failing one as a degraded source.
+failing one as a degraded source. While it rebuilds after a chain rollback it keeps serving its last
+complete projection, so readers never get a partial feed but may briefly see records from abandoned
+blocks.
 
 ## Decisions
 

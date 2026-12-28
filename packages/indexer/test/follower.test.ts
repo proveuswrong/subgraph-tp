@@ -7,6 +7,7 @@ import {
 	createChainFollower,
 	createProjectionStore,
 	createRpcBlockTimestampResolver,
+	type FollowerRpcClient,
 } from "../src/projection/index.ts";
 import {
 	buildFixtureDeploymentAddresses,
@@ -350,6 +351,86 @@ describe("eth_getLogs chain follower", () => {
 			assert.equal((await store.getHealth()).lagBlocks, 0n);
 			assert.notEqual(await store.getPool(1n), null);
 			assert.equal(await store.getPool(25n), null);
+		} finally {
+			await rpc.close();
+		}
+	});
+
+	it("serves the last complete projection until a replay after a rollback finishes", async () => {
+		const deployment = makeDeployment();
+		const poolLog = (poolId: bigint, blockNumber: bigint) =>
+			encodeRpcLogRecord(
+				deployment.addresses.poolRegistry,
+				"poolRegistry",
+				"PoolCreated",
+				{
+					poolId,
+					createdBy: AUTHOR_ADDRESS,
+					createdAt: fixtureBlockTimestamp(blockNumber),
+					config: buildPoolConfig(deployment.addresses.arbitrator),
+				},
+				blockNumber,
+				0,
+			);
+		const rpc = await startStubJsonRpcServer(13n, [
+			poolLog(1n, 11n),
+			poolLog(25n, 13n),
+		]);
+		try {
+			const rpcClient = createPublicClient({ transport: http(rpc.url) });
+			const store = createProjectionStore({ deployments: [deployment] });
+			const served = async () => ({
+				headBlock: (await store.getHealth()).headBlock,
+				poolIds: (await store.getPools()).map(({ poolId }) => poolId),
+			});
+			const servedDuringReplay: Awaited<ReturnType<typeof served>>[] = [];
+			const FIRST_WINDOW = 1;
+			const interruption = "replay interrupted";
+			let interruptReplayAfterFirstWindow = false;
+			const client: FollowerRpcClient = {
+				getBlockNumber: rpcClient.getBlockNumber,
+				getBlock: rpcClient.getBlock,
+				getLogs: (async (request: Parameters<typeof rpcClient.getLogs>[0]) => {
+					servedDuringReplay.push(await served());
+					if (
+						interruptReplayAfterFirstWindow &&
+						servedDuringReplay.length > FIRST_WINDOW
+					) {
+						interruptReplayAfterFirstWindow = false;
+						throw new Error(interruption);
+					}
+					return rpcClient.getLogs(request);
+				}) as typeof rpcClient.getLogs,
+			};
+			const follower = createChainFollower({
+				deployment,
+				store,
+				client,
+				maxBlockRange: 2n,
+			});
+			await follower.syncOnce();
+			const beforeRollback = await served();
+			assert.deepEqual(beforeRollback, { headBlock: 13n, poolIds: [1n, 25n] });
+
+			rpc.revertTo(12n, 12n);
+			servedDuringReplay.length = 0;
+			interruptReplayAfterFirstWindow = true;
+			const interrupted = await follower.syncOnce();
+			assert.equal(interrupted.error, interruption);
+			assert.deepEqual(await served(), beforeRollback);
+
+			const replayed = await follower.syncOnce();
+			assert.equal(replayed.synced, true);
+			assert.deepEqual(servedDuringReplay, [
+				beforeRollback,
+				beforeRollback,
+				beforeRollback,
+			]);
+			assert.deepEqual(await served(), { headBlock: 12n, poolIds: [1n] });
+
+			rpc.revertTo(9n, 9n);
+			await follower.syncOnce();
+			assert.deepEqual((await served()).poolIds, []);
 		} finally {
 			await rpc.close();
 		}

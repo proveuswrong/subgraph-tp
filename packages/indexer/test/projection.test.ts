@@ -33,6 +33,7 @@ import { createIndexerServer } from "../src/server/index.ts";
 import {
 	buildPoolConfig,
 	encodeContractEventPayload,
+	fixtureBlockTimestamp,
 	makeDeployment,
 } from "./helpers/rpc-fixtures.ts";
 
@@ -1718,10 +1719,40 @@ describe("event-driven projection reducer and store", () => {
 		assert.equal((await store.getHealth()).healthy, true);
 
 		assert.equal((await store.getPools(deployment.deploymentId)).length, 1);
-		store.resetDeployment(deployment.deploymentId);
+		store.beginReplay(deployment.deploymentId);
+		assert.equal((await store.getPools(deployment.deploymentId)).length, 1);
+		store.recordChainHead(deployment.deploymentId, 11n);
+		store.completeReplay(deployment.deploymentId);
 		assert.equal((await store.getPools(deployment.deploymentId)).length, 0);
 		assert.equal(store.getDeploymentHeadBlock(deployment.deploymentId), 10n);
-		assert.equal((await store.getHealth()).lagBlocks, 0n);
+		assert.equal((await store.getHealth()).lagBlocks, 1n);
+	});
+
+	it("withholds a snapshot during a replay unless its block timestamp is already held", async () => {
+		const deployment = makeDeployment("dep-replay-snapshot", 0, 10);
+		const store = createProjectionStore({
+			deployments: [deployment],
+			resolveBlockTimestamp: async (_deploymentId, block) =>
+				fixtureBlockTimestamp(block),
+		});
+		const head = 13n;
+		const recordEmptyHead = () =>
+			store.recordLogs(
+				deployment.deploymentId,
+				[],
+				head,
+				fixtureBlockTimestamp(head),
+			);
+		recordEmptyHead();
+		assert.notEqual(await store.getSnapshotAt(12n), null);
+
+		store.beginReplay(deployment.deploymentId);
+		assert.notEqual(await store.getSnapshotAt(12n), null);
+		assert.equal(await store.getSnapshotAt(11n), null);
+
+		recordEmptyHead();
+		store.completeReplay(deployment.deploymentId);
+		assert.notEqual(await store.getSnapshotAt(11n), null);
 	});
 
 	it("recomputes queued challenge positions after cancellation and activation", async () => {

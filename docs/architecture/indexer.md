@@ -5,8 +5,8 @@ Part of the [architecture map](../../ARCHITECTURE.md).
 `packages/indexer/src/projection` pairs the browser-safe event projection in
 `@truth-post/sdk/projection` with a stateful `ProjectionStore` (`ReadModel`) and a JSON-RPC
 `createChainFollower`. `ProjectionStore` holds each deployment's decoded logs, recorded block
-timestamps, and chain-head lag in process-local memory, caching the merged read dataset until
-`recordLogs` or `resetDeployment` runs, overlaying each deployment's lag onto both `getPool().health`
+timestamps, and chain-head lag in process-local memory, caching the merged read dataset between
+updates, overlaying each deployment's lag onto both `getPool().health`
 and `getPoolHealth()`, and reporting overall lag as the maximum across tracked deployments.
 Historical snapshots (`getSnapshotAt(block)`) skip deployments not yet deployed at `block`, replay
 `projectDeploymentEvents` up to each deployment's clamped snapshot block (`min(block, headBlock)`),
@@ -14,8 +14,10 @@ overlay each deployment's live chain head and lag onto snapshot pool health (`ge
 `getPoolHealth()`), and return `null` when an exact timestamp for that block is unavailable. `createChainFollower` polls
 with uncached `eth_blockNumber`, delegates bounded log windows to `readDeploymentEvents`, verifies
 checkpoint block hashes before and after each window to detect chain rollbacks or reorganizations
-(resetting and replaying from `deploymentBlock` on height drop, `BlockNotFoundError`, or hash
-mismatch without discarding state on transient transport errors), honors `stopFollowing` pauses
+(replaying from `deploymentBlock` on height drop, `BlockNotFoundError`, or hash mismatch, without
+discarding state on transient transport errors). The store collects a replay apart from the served
+logs and swaps it in when complete, so readers never see a partial projection; until then they may
+see records from abandoned blocks. The follower honors `stopFollowing` pauses
 while tracking lag, and supports deterministic `resetAndReplay()`.
 
 `packages/indexer/src/server` serves the versioned JSON read API derived from `INDEXER_ROUTES` in

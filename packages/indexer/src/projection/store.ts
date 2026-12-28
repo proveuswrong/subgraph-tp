@@ -46,7 +46,17 @@ interface DeploymentLogBook {
 	readonly blockTimestamps: Map<bigint, bigint>;
 	headBlock: bigint;
 	chainHeadBlock: bigint;
-	generation: number;
+}
+
+function createLogBook(config: DeploymentConfig): DeploymentLogBook {
+	const initialHead = BigInt(config.deploymentBlock);
+	return {
+		config,
+		events: new Map(),
+		blockTimestamps: new Map(),
+		headBlock: initialHead,
+		chainHeadBlock: initialHead,
+	};
 }
 
 export interface ProjectionStore extends Required<ReadModel> {
@@ -60,7 +70,10 @@ export interface ProjectionStore extends Required<ReadModel> {
 	recordChainHead(deploymentId: string, chainHeadBlock: bigint): void;
 	recordSyncError(message: string): void;
 	clearSyncError(): void;
-	resetDeployment(deploymentId: string): void;
+	/** Collects later logs apart from the served ones, which stay served until `completeReplay`. */
+	beginReplay(deploymentId: string): void;
+	/** Serves the replayed logs in place of the previous ones; does nothing without a replay. */
+	completeReplay(deploymentId: string): void;
 	isFollowPaused(): boolean;
 	getDeploymentHeadBlock(deploymentId: string): bigint;
 }
@@ -68,6 +81,7 @@ export interface ProjectionStore extends Required<ReadModel> {
 async function resolveExactBlockTimestamp(
 	book: DeploymentLogBook,
 	block: bigint,
+	isServedWithoutReplay: () => boolean,
 	resolver?: ProjectionStoreOptions["resolveBlockTimestamp"],
 ): Promise<bigint | null> {
 	const exact = book.blockTimestamps.get(block);
@@ -77,9 +91,8 @@ async function resolveExactBlockTimestamp(
 	if (resolver === undefined) {
 		return null;
 	}
-	const generation = book.generation;
 	const resolved = await resolver(book.config.deploymentId, block);
-	if (resolved === null || book.generation !== generation) {
+	if (resolved === null || !isServedWithoutReplay()) {
 		return null;
 	}
 	book.blockTimestamps.set(block, resolved);
@@ -218,21 +231,14 @@ export function createProjectionStore(
 	}
 	const indexerId = options.indexerId ?? "projection-indexer";
 	const books = new Map<string, DeploymentLogBook>();
+	const replayBooks = new Map<string, DeploymentLogBook>();
 	const deploymentOrder: string[] = [];
 
 	for (const config of options.deployments) {
 		if (books.has(config.deploymentId)) {
 			throw new Error(`Duplicate deploymentId: ${config.deploymentId}`);
 		}
-		const initialHead = BigInt(config.deploymentBlock);
-		books.set(config.deploymentId, {
-			config,
-			events: new Map(),
-			blockTimestamps: new Map(),
-			headBlock: initialHead,
-			chainHeadBlock: initialHead,
-			generation: 0,
-		});
+		books.set(config.deploymentId, createLogBook(config));
 		deploymentOrder.push(config.deploymentId);
 	}
 
@@ -246,6 +252,11 @@ export function createProjectionStore(
 	function invalidateCache(): void {
 		cachedDataset = null;
 		cachedSource = null;
+	}
+
+	function publishServedLogs(): void {
+		lastSyncedAt = new Date().toISOString();
+		invalidateCache();
 	}
 
 	function requireBook(deploymentId: string): DeploymentLogBook {
@@ -327,7 +338,8 @@ export function createProjectionStore(
 
 	return {
 		recordLogs(deploymentId, events, headBlock, headTimestamp, chainHeadBlock) {
-			const book = requireBook(deploymentId);
+			const servedBook = requireBook(deploymentId);
+			const book = replayBooks.get(deploymentId) ?? servedBook;
 			for (const event of events) {
 				if (!recordDeploymentLog(book.events, deploymentId, event)) {
 					continue;
@@ -339,12 +351,17 @@ export function createProjectionStore(
 				book.blockTimestamps.set(headBlock, headTimestamp);
 			}
 			advanceChainHead(book, chainHeadBlock ?? headBlock);
-			lastSyncedAt = new Date().toISOString();
-			invalidateCache();
+			if (book === servedBook) {
+				publishServedLogs();
+			}
 		},
 
 		recordChainHead(deploymentId, chainHeadBlock) {
 			advanceChainHead(requireBook(deploymentId), chainHeadBlock);
+			const replayBook = replayBooks.get(deploymentId);
+			if (replayBook !== undefined) {
+				advanceChainHead(replayBook, chainHeadBlock);
+			}
 		},
 
 		recordSyncError(message) {
@@ -355,15 +372,19 @@ export function createProjectionStore(
 			lastError = null;
 		},
 
-		resetDeployment(deploymentId) {
-			const book = requireBook(deploymentId);
-			book.generation += 1;
-			book.events.clear();
-			book.blockTimestamps.clear();
-			const initialHead = BigInt(book.config.deploymentBlock);
-			book.headBlock = initialHead;
-			book.chainHeadBlock = initialHead;
-			invalidateCache();
+		beginReplay(deploymentId) {
+			const { config } = requireBook(deploymentId);
+			replayBooks.set(deploymentId, createLogBook(config));
+		},
+
+		completeReplay(deploymentId) {
+			const replayed = replayBooks.get(deploymentId);
+			if (replayed === undefined) {
+				return;
+			}
+			replayBooks.delete(deploymentId);
+			books.set(deploymentId, replayed);
+			publishServedLogs();
 		},
 
 		isFollowPaused() {
@@ -409,6 +430,7 @@ export function createProjectionStore(
 				const exactTimestamp = await resolveExactBlockTimestamp(
 					book,
 					clampedBlock,
+					() => books.get(id) === book && !replayBooks.has(id),
 					options.resolveBlockTimestamp,
 				);
 				if (exactTimestamp === null) {

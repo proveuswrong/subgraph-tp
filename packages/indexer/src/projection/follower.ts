@@ -115,7 +115,7 @@ export function createChainFollower(
 
 	function resetLocalCursor(): void {
 		resolveTimestamp.clear?.();
-		store.resetDeployment(deploymentId);
+		store.beginReplay(deploymentId);
 		nextBlockToScan = deploymentBlock;
 		lastSyncedBlockNumber = null;
 		lastSyncedBlockHash = null;
@@ -179,6 +179,7 @@ export function createChainFollower(
 			}
 
 			if (chainHeadBlock < deploymentBlock) {
+				store.completeReplay(deploymentId);
 				return {
 					synced: true,
 					paused: false,
@@ -267,6 +268,7 @@ export function createChainFollower(
 				fromBlock = toBlock + ONE_BIGINT;
 				nextBlockToScan = fromBlock;
 			}
+			store.completeReplay(deploymentId);
 
 			return {
 				synced: true,
