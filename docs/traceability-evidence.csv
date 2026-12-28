@@ -2,38 +2,39 @@ id,module,test
 BP-0092-a,packages/sdk/src/constants.ts; packages/sdk/scripts/sync-news-profiles.ts,packages/sdk/test/math.test.ts::loads reference and development news pool profiles from shared fixtures; keeps the committed news profiles snapshot in sync with shared fixtures when present
 BP-0100-a,packages/sdk/src/constants.ts; packages/sdk/scripts/sync-news-profiles.ts,packages/sdk/test/math.test.ts::loads reference and development news pool profiles from shared fixtures; keeps the committed news profiles snapshot in sync with shared fixtures when present
 BP-0165-a,packages/content/src/documents.ts; packages/content/src/lint.ts,packages/content/test/lint.test.ts::passes cleanly for a conformant claim submission
-BP-0210-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains"
+BP-0210-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains; packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
 BP-0210-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
+BP-0210-c,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::ranks without allocating funds or changing the records it reads
 BP-0250-a,packages/sdk/src/math.ts,packages/sdk/test/math.test.ts::derives roundRewardFloorWei from target size and per-seat fee
 BP-0265-a,packages/sdk/src/chain/pools.ts,
 BP-0266-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
-BP-0276-a,packages/content/src/documents.ts,
-BP-0277-a,packages/content/src/documents.ts,
-BP-0278-a,packages/content/src/documents.ts,
-BP-0279-a,packages/content/src/documents.ts,
-BP-0280-a,packages/content/src/documents.ts,
-BP-0281-a,packages/content/src/documents.ts,
+BP-0276-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a claim template states its rules, sources, challengeability and amendments"
+BP-0277-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a claim template states its rules, sources, challengeability and amendments"
+BP-0278-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a claim template states its rules, sources, challengeability and amendments"
+BP-0279-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a claim template states its rules, sources, challengeability and amendments"
+BP-0280-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a claim template states its rules, sources, challengeability and amendments"
+BP-0281-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a claim template states its rules, sources, challengeability and amendments"
 BP-0285-a,packages/content/src/defaultNewsPool.ts,
 BP-0290-a,packages/content/src/canonical.ts; packages/content/src/defaultNewsPool.ts; packages/content/src/client.ts,
-BP-0301-a,packages/content/src/documents.ts,
-BP-0302-a,packages/content/src/documents.ts,
-BP-0303-a,packages/content/src/documents.ts,
-BP-0304-a,packages/content/src/documents.ts,
-BP-0305-a,packages/content/src/documents.ts,
-BP-0306-a,packages/content/src/documents.ts,
-BP-0307-a,packages/content/src/documents.ts,
+BP-0301-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence policy states its sources, tie breaks, gaps and freshness"
+BP-0302-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence policy states its sources, tie breaks, gaps and freshness"
+BP-0303-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence policy states its sources, tie breaks, gaps and freshness"
+BP-0304-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence policy states its sources, tie breaks, gaps and freshness"
+BP-0305-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence policy states its sources, tie breaks, gaps and freshness"
+BP-0306-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence policy states its sources, tie breaks, gaps and freshness"
+BP-0307-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence policy states its sources, tie breaks, gaps and freshness"
 BP-0315-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
-BP-0323-b,packages/sdk/src/feed.ts,
-BP-0327-a,packages/content/src/documents.ts,
-BP-0328-a,packages/content/src/documents.ts,
-BP-0329-a,packages/content/src/documents.ts,
-BP-0330-a,packages/content/src/documents.ts,
-BP-0331-a,packages/content/src/documents.ts,
+BP-0323-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::ranks without allocating funds or changing the records it reads
+BP-0327-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a relevance policy states its question, scale, rubric and curator rules"
+BP-0328-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a relevance policy states its question, scale, rubric and curator rules"
+BP-0329-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a relevance policy states its question, scale, rubric and curator rules"
+BP-0330-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a relevance policy states its question, scale, rubric and curator rules"
+BP-0331-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a relevance policy states its question, scale, rubric and curator rules"
 BP-0332-a,packages/content/src/documents.ts,packages/content/test/lint.test.ts::reports mismatches and states that on-chain values are authoritative
 BP-0333-a,packages/content/src/documents.ts,packages/content/test/lint.test.ts::reports mismatches and states that on-chain values are authoritative
-BP-0334-a,packages/content/src/documents.ts,
-BP-0335-a,packages/content/src/documents.ts,
-BP-0336-a,packages/content/src/documents.ts,
+BP-0334-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a relevance policy states its question, scale, rubric and curator rules"
+BP-0335-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a relevance policy states its question, scale, rubric and curator rules"
+BP-0336-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a relevance policy states its question, scale, rubric and curator rules"
 BP-0344-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
 BP-0366-a,packages/sdk/src/chain/claims.ts,
 BP-0378-a,packages/sdk/src/chain/claims.ts,packages/sdk/test/chain-claims.test.ts::keeps every revision and presents the current one; reports pending bond adjustments and withdrawals only while they exist
@@ -42,11 +43,11 @@ BP-0380-a,packages/sdk/src/chain/claims.ts,
 BP-0384-a,packages/sdk/src/chain/claims.ts,
 BP-0389-a,packages/sdk/src/chain/claims.ts,
 BP-0390-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
-BP-0407-a,packages/content/src/documents.ts,
-BP-0408-a,packages/content/src/documents.ts,
-BP-0411-a,packages/content/src/documents.ts,
-BP-0412-a,packages/content/src/documents.ts,
-BP-0413-a,packages/content/src/documents.ts,
+BP-0407-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence item states its label, class, dates and a nullable author statement"
+BP-0408-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence item states its label, class, dates and a nullable author statement"
+BP-0411-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence item states its label, class, dates and a nullable author statement"
+BP-0412-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence item states its label, class, dates and a nullable author statement"
+BP-0413-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::an evidence item states its label, class, dates and a nullable author statement"
 BP-0423-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
 BP-0443-a,packages/sdk/src/projection/reducer.ts,packages/indexer/test/projection.test.ts::recomputes queued challenge positions after cancellation and activation
 BP-0553-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts,packages/indexer/test/server.test.ts::serves every route in INDEXER_ROUTES with valid wire encoding and response schema
@@ -59,7 +60,7 @@ BP-0592-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::matches the 
 BP-0607-a,packages/sdk/src/chain/pools.ts,"packages/sdk/test/chain-handle.test.ts::answers a pool through failover as the chain, with its ledger budget and no health"
 BP-0619-a,packages/sdk/src/chain/pools.ts,"packages/sdk/test/chain-handle.test.ts::answers a pool through failover as the chain, with its ledger budget and no health"
 BP-0627-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/sdk/test/feed.test.ts::orders by relevance alone when all main-feed confidences tie without applying recency
-BP-0628-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/indexer/test/server.test.ts::serves every route in INDEXER_ROUTES with valid wire encoding and response schema
+BP-0628-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/indexer/test/server.test.ts::serves every route in INDEXER_ROUTES with valid wire encoding and response schema; packages/sdk/test/feed.test.ts::ranks without allocating funds or changing the records it reads
 BP-0629-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/sdk/test/feed.test.ts::orders by relevance alone when all main-feed confidences tie without applying recency
 BP-0630-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/sdk/test/feed.test.ts::orders by relevance alone when all main-feed confidences tie without applying recency
 BP-0631-a,packages/sdk/src/feed.ts; packages/sdk/src/types.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
@@ -77,28 +78,28 @@ BP-0674-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/
 BP-0675-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts; packages/indexer/src/cli.ts; packages/indexer/src/projection/follower.ts,"packages/indexer/test/projection.test.ts::isolates mixed-head deployments, propagates real timestamps and pool lag, and skips undeployed snapshots; packages/indexer/test/server.test.ts::reports the largest deployment lag when mixed-head deployments serve stale blocks"
 BP-0676-a,packages/indexer/src/projection/store.ts; packages/sdk/src/projection/reducer.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts,"packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
 BP-0685-a,packages/sdk/src/chain/handle.ts; packages/sdk/src/failover.ts,
-BP-0724-b,packages/sdk/src/feed.ts,
+BP-0724-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::requires each main feed condition on its own
 BP-0728-e,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
 BP-0728-f,packages/sdk,
-BP-0728-h,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains"
+BP-0728-h,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains; packages/sdk/test/feed.test.ts::lists editing and withdrawing claims as pending, never in the ranked feed; keeps an adopted 0.00 score eligible while excluding an absent score"
 BP-0751-e,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
-BP-0753-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains"
+BP-0753-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains; packages/sdk/test/feed.test.ts::keeps an exited claim in the archive even with the highest recorded score"
 BP-0765-a,packages/sdk/src/chain/challenges.ts,"packages/sdk/test/chain-challenges.test.ts::reports a settled challenge once, with the dispute's final ruling"
 BP-0821-a,packages/sdk/src/write/reads.ts,
 BP-0847-a,packages/content/src/documents.ts,
-BP-0851-f,packages/content/src/lint.ts,
+BP-0851-f,packages/content/src/lint.ts,packages/content/test/policy-fields.test.ts::blocks publication when the identifier is empty
 BP-0851-h,packages/content/src/lint.ts,packages/content/test/lint.test.ts::reports structural errors that block publication
 BP-0851-i,packages/content/src/lint.ts,packages/content/test/lint.test.ts::reports structural errors that block publication
 BP-0851-j,packages/content/src/lint.ts,packages/content/test/lint.test.ts::reports structural errors that block publication
 BP-0851-k,packages/content/src/lint.ts,packages/content/test/lint.test.ts::emits semantic warnings without blocking publication
 BP-0898-a,packages/sdk/src/feed.ts; packages/sdk/src/read-source.ts; packages/indexer/src/server/http-server.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
-BP-0901-a,packages/sdk/src/feed.ts,
+BP-0901-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::sets no bond threshold: one wei qualifies with a score, a fortune without one does not"
 BP-0922-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
 BP-0983-a,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
 BP-1002-a,packages/sdk/src/projection/reducer.ts,packages/indexer/test/projection.test.ts::keeps a confiscated leak pending through quorum failure until the seat settles
 BP-1003-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
-BP-1010-l,packages/sdk/src/feed.ts,
-BP-1018-h,packages/sdk/src/feed.ts,
+BP-1010-l,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an exited claim in the archive even with the highest recorded score
+BP-1018-h,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an exited claim in the archive even with the highest recorded score
 BP-1026-m,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
 BP-1026-n,packages/sdk,
 BP-1026-o,packages/sdk/src/feed.ts,
@@ -112,10 +113,10 @@ BP-1045-e,packages/sdk/src/chain/entitlements.ts,
 BP-1065-b,packages/sdk/src/chain/pools.ts; packages/sdk/src/projection/reducer.ts,
 BP-1085-a,packages/sdk/src/write/calls.ts,
 BP-1086-a,packages/sdk/src/write/calls.ts,
-BP-1093-a,packages/sdk/src/feed.ts,
-BP-1093-b,packages/sdk/src/feed.ts,
-BP-1106-b,packages/sdk/src/feed.ts,
-BP-1110-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains"
+BP-1093-a,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps reranking scored claims by confidence while no relevance round is scheduled
+BP-1093-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::requires each main feed condition on its own
+BP-1106-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::requires each main feed condition on its own
+BP-1110-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains; packages/sdk/test/feed.test.ts::keeps an exited claim in the archive even with the highest recorded score"
 BP-1113-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
 BP-1128-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
 BP-1129-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
@@ -142,8 +143,8 @@ BP-1193-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes chall
 BP-1193-b,packages/sdk/src/feed.ts; packages/sdk/src/projection/reducer.ts,"packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score; packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
 BP-1193-c,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment; packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
 BP-1193-d,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
-BP-1194-a,packages/sdk/src/feed.ts,
-BP-1242-b,packages/sdk/src/feed.ts,
+BP-1194-a,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an exited claim in the archive even with the highest recorded score
+BP-1242-b,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::sets no bond threshold: one wei qualifies with a score, a fortune without one does not"
 BP-1261-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
 BP-1282-a,packages/indexer/src/projection/follower.ts; packages/indexer/src/projection/store.ts,"packages/indexer/test/follower.test.ts::detects chain rollback on height drop and fork hash change and replays from deploymentBlock; packages/indexer/test/anvil-integration.test.ts::indexes deployed contracts over HTTP, recovers from evm_revert, and replays deterministically"
 BP-1283-a,packages/sdk/src/chain/handle.ts; packages/sdk/src/chain/detail.ts,packages/sdk/test/chain-detail.test.ts::assembles the claim page through failover from views and the event projection
@@ -153,22 +154,22 @@ BP-1293-b,,packages/content/test/gateway-client.test.ts::falls back when the fir
 BP-1293-c,,packages/indexer/test/server.test.ts::reports lag accurately when chain head advances past headBlock
 BP-1298-a,packages/sdk/src/failover.ts,
 BP-1322-d,packages/sdk/src/deployment.ts,
-BP-1354-c,packages/sdk/src/feed.ts,
+BP-1354-c,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an exited claim in the archive even with the highest recorded score
 BP-1381-a,packages/sdk/src/write/calls.ts,
 BP-1383-a,packages/indexer/src/projection/store.ts,
-FP-0244-b,packages/content/src/defaultNewsPool.ts,
-FP-0244-d,packages/sdk/src/feed.ts,
+FP-0244-b,packages/content/src/defaultNewsPool.ts,"packages/content/test/policy-fields.test.ts::explain what a relevance number means, band by band over the whole scale"
+FP-0244-d,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::ranks without allocating funds or changing the records it reads
 FP-0270-o,packages/sdk/src/projection/reducer.ts,
 FP-0358-d,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::never inherits an older revision score after an amendment
 FP-0358-e,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
 FP-0358-f,packages/sdk,
 FP-0358-h,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score
 FP-0358-i,packages/sdk/src/feed.ts,
-FP-0358-j,packages/sdk/src/feed.ts,
-FP-0403-g,packages/sdk/src/feed.ts,
-FP-0413-b,packages/sdk/src/feed.ts,
-FP-0535-a,packages/sdk/src/feed.ts,
-FP-0535-b,packages/sdk/src/feed.ts,
+FP-0358-j,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::requires each main feed condition on its own
+FP-0403-g,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an exited claim in the archive even with the highest recorded score
+FP-0413-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an exited claim in the archive even with the highest recorded score
+FP-0535-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::sets no bond threshold: one wei qualifies with a score, a fortune without one does not"
+FP-0535-b,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::sets no bond threshold: one wei qualifies with a score, a fortune without one does not"
 USER-0002-a,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
 USER-0002-b,packages/sdk/src/feed.ts,"packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
 USER-0002-c,packages/sdk/src/feed.ts; packages/sdk/src/projection/reducer.ts,"packages/sdk/test/feed.test.ts::keeps an adopted 0.00 score eligible while excluding an absent score; packages/indexer/test/projection.test.ts::clears scores on amendment, routes challenged/debunked claims, and serves historical snapshots via HTTP"
