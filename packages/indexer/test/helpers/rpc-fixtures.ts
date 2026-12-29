@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
+	type BlockClock,
 	DEPLOYMENT_ADDRESS_KEYS,
 	DEVELOPMENT_ADAPTER_KEYS,
 	DEVELOPMENT_NEWS_POOL_DEFAULTS,
@@ -36,6 +37,18 @@ export const FIXTURE_SECONDS_PER_BLOCK = 12n;
 
 export function fixtureBlockTimestamp(blockNumber: bigint): bigint {
 	return FIXTURE_BASE_TIMESTAMP + blockNumber * FIXTURE_SECONDS_PER_BLOCK;
+}
+
+/** A clock on a chain where contracts read the chain's own block number. */
+export function clockAt(blockNumber: bigint, timestamp: bigint): BlockClock {
+	return { timestamp, contractBlock: blockNumber };
+}
+
+export function clocksAt(
+	blockNumber: bigint,
+	timestamp: bigint,
+): ReadonlyMap<bigint, BlockClock> {
+	return new Map([[blockNumber, clockAt(blockNumber, timestamp)]]);
 }
 
 export function buildFixtureDeploymentAddresses(
@@ -203,6 +216,8 @@ export interface BlockRange {
 export interface StubJsonRpcServer {
 	headBlock: bigint;
 	failNextCalls: number;
+	/** What contracts read as the block number of a block; the chain's own number when unset. */
+	contractBlockOf: ((blockNumber: bigint) => bigint) | null;
 	readonly logs: RpcLogRecord[];
 	readonly getLogsRanges: BlockRange[];
 	readonly url: string;
@@ -229,6 +244,7 @@ export async function startStubJsonRpcServer(
 	let headBlock = initialHeadBlock;
 	let failNextCalls = 0;
 	let forkGeneration = 0;
+	let contractBlockOf: StubJsonRpcServer["contractBlockOf"] = null;
 	const blockHashes = new Map<bigint, Hex>();
 	const logs = [...initialLogs];
 	const getLogsRanges: BlockRange[] = [];
@@ -296,6 +312,9 @@ export async function startStubJsonRpcServer(
 								: zeroHash,
 						timestamp: toHex(fixtureBlockTimestamp(number)),
 						transactions: [],
+						...(contractBlockOf === null
+							? {}
+							: { l1BlockNumber: toHex(contractBlockOf(number)) }),
 					};
 				}
 			}
@@ -316,6 +335,12 @@ export async function startStubJsonRpcServer(
 	return {
 		get headBlock() {
 			return headBlock;
+		},
+		get contractBlockOf() {
+			return contractBlockOf;
+		},
+		set contractBlockOf(value) {
+			contractBlockOf = value;
 		},
 		set headBlock(value: bigint) {
 			headBlock = value;

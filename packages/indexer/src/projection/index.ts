@@ -18,12 +18,14 @@ export {
 	scaledAppealDistance,
 } from "@truth-post/sdk";
 export {
-	type BlockTimestampResolver,
+	type BlockClockResolver,
+	createRpcBlockClockResolver,
+} from "./block-clock.ts";
+export {
 	type ChainFollower,
 	type ChainFollowerOptions,
 	type ChainFollowerSyncResult,
 	createChainFollower,
-	createRpcBlockTimestampResolver,
 	DEFAULT_MAX_BLOCK_RANGE,
 	DEFAULT_POLL_INTERVAL_MS,
 	type FollowerRpcClient,

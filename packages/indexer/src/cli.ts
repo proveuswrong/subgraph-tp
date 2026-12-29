@@ -12,7 +12,7 @@ import {
 	type ChainFollower,
 	createChainFollower,
 	createProjectionStore,
-	createRpcBlockTimestampResolver,
+	createRpcBlockClockResolver,
 	NO_BLOCK_NUMBER_CACHE_MS,
 } from "./projection/index.ts";
 import { createContentSearchResolver } from "./server/content-search.ts";
@@ -355,14 +355,14 @@ export async function startIndexerFromCli(
 			...(config.dataDir !== undefined ? { dataDir: config.dataDir } : {}),
 		});
 	} else {
-		const resolveBlockTimestamp =
+		const resolveBlockClock =
 			rpcClient !== undefined
-				? createRpcBlockTimestampResolver(rpcClient)
+				? createRpcBlockClockResolver(rpcClient)
 				: undefined;
 		const store = createProjectionStore({
 			indexerId: config.indexerId,
 			deployments: [deployment],
-			...(resolveBlockTimestamp !== undefined ? { resolveBlockTimestamp } : {}),
+			...(resolveBlockClock !== undefined ? { resolveBlockClock } : {}),
 			onFollowPausedChanged: async (paused) => {
 				if (!paused && follower !== undefined) {
 					await follower.syncOnce();
@@ -380,9 +380,7 @@ export async function startIndexerFromCli(
 				...(options.maxBlockRange !== undefined
 					? { maxBlockRange: options.maxBlockRange }
 					: {}),
-				...(resolveBlockTimestamp !== undefined
-					? { resolveBlockTimestamp }
-					: {}),
+				...(resolveBlockClock !== undefined ? { resolveBlockClock } : {}),
 			});
 			await follower.syncOnce();
 		}

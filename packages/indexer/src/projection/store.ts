@@ -1,5 +1,6 @@
 import {
 	API_VERSION,
+	type BlockClock,
 	type Claim,
 	createInMemoryReadSource,
 	type DecodedLogEvent,
@@ -13,6 +14,7 @@ import {
 } from "@truth-post/sdk";
 import type { Address } from "viem";
 import type { ReadModel } from "../server/read-model.ts";
+import type { BlockClockResolver } from "./block-clock.ts";
 
 const ZERO_BIGINT = 0n;
 
@@ -34,16 +36,13 @@ export interface ProjectionStoreOptions {
 	readonly indexerId?: string;
 	readonly deployments: readonly DeploymentConfig[];
 	readonly onFollowPausedChanged?: (paused: boolean) => void | Promise<void>;
-	readonly resolveBlockTimestamp?: (
-		deploymentId: string,
-		blockNumber: bigint,
-	) => Promise<bigint | null>;
+	readonly resolveBlockClock?: BlockClockResolver;
 }
 
 interface DeploymentLogBook {
 	readonly config: DeploymentConfig;
 	readonly events: Map<string, DecodedLogEvent>;
-	readonly blockTimestamps: Map<bigint, bigint>;
+	readonly blockClocks: Map<bigint, BlockClock>;
 	headBlock: bigint;
 	chainHeadBlock: bigint;
 }
@@ -53,18 +52,19 @@ function createLogBook(config: DeploymentConfig): DeploymentLogBook {
 	return {
 		config,
 		events: new Map(),
-		blockTimestamps: new Map(),
+		blockClocks: new Map(),
 		headBlock: initialHead,
 		chainHeadBlock: initialHead,
 	};
 }
 
 export interface ProjectionStore extends Required<ReadModel> {
+	/** `blockClocks` holds the clock of `headBlock` and of any other block worth keeping. */
 	recordLogs(
 		deploymentId: string,
 		events: readonly DecodedLogEvent[],
 		headBlock: bigint,
-		headTimestamp: bigint,
+		blockClocks: ReadonlyMap<bigint, BlockClock>,
 		chainHeadBlock?: bigint,
 	): void;
 	recordChainHead(deploymentId: string, chainHeadBlock: bigint): void;
@@ -78,13 +78,13 @@ export interface ProjectionStore extends Required<ReadModel> {
 	getDeploymentHeadBlock(deploymentId: string): bigint;
 }
 
-async function resolveExactBlockTimestamp(
+async function resolveExactBlockClock(
 	book: DeploymentLogBook,
 	block: bigint,
 	isServedWithoutReplay: () => boolean,
-	resolver?: ProjectionStoreOptions["resolveBlockTimestamp"],
-): Promise<bigint | null> {
-	const exact = book.blockTimestamps.get(block);
+	resolver?: ProjectionStoreOptions["resolveBlockClock"],
+): Promise<BlockClock | null> {
+	const exact = book.blockClocks.get(block);
 	if (exact !== undefined) {
 		return exact;
 	}
@@ -95,7 +95,7 @@ async function resolveExactBlockTimestamp(
 	if (resolved === null || !isServedWithoutReplay()) {
 		return null;
 	}
-	book.blockTimestamps.set(block, resolved);
+	book.blockClocks.set(block, resolved);
 	return resolved;
 }
 
@@ -325,8 +325,10 @@ export function createProjectionStore(
 				{
 					indexerId,
 					asOfBlock: book.headBlock,
-					asOfTimestamp:
-						book.blockTimestamps.get(book.headBlock) ?? ZERO_BIGINT,
+					asOfClock: book.blockClocks.get(book.headBlock) ?? {
+						timestamp: ZERO_BIGINT,
+						contractBlock: ZERO_BIGINT,
+					},
 				},
 			);
 		});
@@ -337,18 +339,17 @@ export function createProjectionStore(
 	}
 
 	return {
-		recordLogs(deploymentId, events, headBlock, headTimestamp, chainHeadBlock) {
+		recordLogs(deploymentId, events, headBlock, blockClocks, chainHeadBlock) {
 			const servedBook = requireBook(deploymentId);
 			const book = replayBooks.get(deploymentId) ?? servedBook;
 			for (const event of events) {
-				if (!recordDeploymentLog(book.events, deploymentId, event)) {
-					continue;
-				}
-				book.blockTimestamps.set(event.blockNumber, event.blockTimestamp);
+				recordDeploymentLog(book.events, deploymentId, event);
+			}
+			for (const [block, clock] of blockClocks) {
+				book.blockClocks.set(block, clock);
 			}
 			if (headBlock >= book.headBlock) {
 				book.headBlock = headBlock;
-				book.blockTimestamps.set(headBlock, headTimestamp);
 			}
 			advanceChainHead(book, chainHeadBlock ?? headBlock);
 			if (book === servedBook) {
@@ -427,13 +428,13 @@ export function createProjectionStore(
 					continue;
 				}
 				const clampedBlock = minBigInt(block, book.headBlock);
-				const exactTimestamp = await resolveExactBlockTimestamp(
+				const exactClock = await resolveExactBlockClock(
 					book,
 					clampedBlock,
 					() => books.get(id) === book && !replayBooks.has(id),
-					options.resolveBlockTimestamp,
+					options.resolveBlockClock,
 				);
-				if (exactTimestamp === null) {
+				if (exactClock === null) {
 					return null;
 				}
 				perDeployment.push(
@@ -443,7 +444,7 @@ export function createProjectionStore(
 						{
 							indexerId,
 							asOfBlock: clampedBlock,
-							asOfTimestamp: exactTimestamp,
+							asOfClock: exactClock,
 						},
 					),
 				);

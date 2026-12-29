@@ -4,6 +4,10 @@ import {
 	readDeploymentEvents,
 } from "@truth-post/sdk";
 import { BlockNotFoundError, type Hex, type PublicClient } from "viem";
+import {
+	type BlockClockResolver,
+	createRpcBlockClockResolver,
+} from "./block-clock.ts";
 import type { ProjectionStore } from "./store.ts";
 
 export const DEFAULT_POLL_INTERVAL_MS = 500;
@@ -19,20 +23,13 @@ export type FollowerRpcClient = Pick<
 	"getBlockNumber" | "getLogs" | "getBlock"
 >;
 
-export type BlockTimestampResolver = ((
-	deploymentId: string,
-	blockNumber: bigint,
-) => Promise<bigint | null>) & {
-	clear?: () => void;
-};
-
 export interface ChainFollowerOptions {
 	readonly deployment: DeploymentConfig;
 	readonly store: ProjectionStore;
 	readonly client: FollowerRpcClient;
 	readonly pollIntervalMs?: number;
 	readonly maxBlockRange?: bigint;
-	readonly resolveBlockTimestamp?: BlockTimestampResolver;
+	readonly resolveBlockClock?: BlockClockResolver;
 }
 
 export interface ChainFollowerSyncResult {
@@ -50,32 +47,6 @@ export interface ChainFollower {
 	start(): void;
 	stop(): Promise<void>;
 	isRunning(): boolean;
-}
-
-export function createRpcBlockTimestampResolver(
-	client: Pick<PublicClient, "getBlock">,
-): BlockTimestampResolver {
-	const cache = new Map<bigint, bigint>();
-	const resolve: BlockTimestampResolver = async (
-		_deploymentId,
-		blockNumber,
-	) => {
-		const cached = cache.get(blockNumber);
-		if (cached !== undefined) {
-			return cached;
-		}
-		try {
-			const block = await client.getBlock({ blockNumber });
-			cache.set(blockNumber, block.timestamp);
-			return block.timestamp;
-		} catch {
-			return null;
-		}
-	};
-	resolve.clear = () => {
-		cache.clear();
-	};
-	return resolve;
 }
 
 function errorMessage(error: unknown): string {
@@ -103,8 +74,8 @@ export function createChainFollower(
 	const deploymentId = deployment.deploymentId;
 	const deploymentBlock = BigInt(deployment.deploymentBlock);
 	const contractAddresses = indexedDeploymentAddresses(deployment);
-	const resolveTimestamp =
-		options.resolveBlockTimestamp ?? createRpcBlockTimestampResolver(client);
+	const resolveClock =
+		options.resolveBlockClock ?? createRpcBlockClockResolver(client);
 
 	let nextBlockToScan = deploymentBlock;
 	let lastSyncedBlockNumber: bigint | null = null;
@@ -114,7 +85,7 @@ export function createChainFollower(
 	let activeSync: Promise<ChainFollowerSyncResult> | null = null;
 
 	function resetLocalCursor(): void {
-		resolveTimestamp.clear?.();
+		resolveClock.clear?.();
 		store.beginReplay(deploymentId);
 		nextBlockToScan = deploymentBlock;
 		lastSyncedBlockNumber = null;
@@ -229,8 +200,8 @@ export function createChainFollower(
 						toBlock,
 						{
 							addresses: contractAddresses,
-							resolveBlockTimestamp: (blockNumber) =>
-								resolveTimestamp(deploymentId, blockNumber),
+							resolveBlockClock: (blockNumber) =>
+								resolveClock(deploymentId, blockNumber),
 						},
 					);
 				} catch (error) {
@@ -240,7 +211,7 @@ export function createChainFollower(
 					}
 					throw error;
 				}
-				const { events, toBlockTimestamp } = windowResult;
+				const { events, blockClocks } = windowResult;
 				const headerAfterHash = await readBlockHashOrNull(toBlock);
 				const rolledBackDuringWindow =
 					headerAfterHash === null ||
@@ -259,7 +230,7 @@ export function createChainFollower(
 					deploymentId,
 					events,
 					toBlock,
-					toBlockTimestamp,
+					blockClocks,
 					chainHeadBlock,
 				);
 				lastSyncedBlockNumber = toBlock;
@@ -279,7 +250,7 @@ export function createChainFollower(
 				error: null,
 			};
 		} catch (error) {
-			resolveTimestamp.clear?.();
+			resolveClock.clear?.();
 			const message = errorMessage(error);
 			store.recordSyncError(message);
 			return {

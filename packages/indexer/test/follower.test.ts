@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { type DeploymentConfig, parseDeploymentConfig } from "@truth-post/sdk";
-import { inflowCode } from "@truth-post/sdk/abis";
+import {
+	adjudicationOutcomeCode,
+	adjudicationSourceCode,
+	inflowCode,
+	operationalStateCode,
+} from "@truth-post/sdk/abis";
 import { type Address, createPublicClient, http } from "viem";
 import {
 	createChainFollower,
 	createProjectionStore,
-	createRpcBlockTimestampResolver,
+	createRpcBlockClockResolver,
 	type FollowerRpcClient,
 } from "../src/projection/index.ts";
 import {
@@ -80,7 +85,7 @@ describe("eth_getLogs chain follower", () => {
 			const store = createProjectionStore({
 				indexerId: "follower-chunk-test",
 				deployments: [deployment],
-				resolveBlockTimestamp: createRpcBlockTimestampResolver(client),
+				resolveBlockClock: createRpcBlockClockResolver(client),
 			});
 			const follower = createChainFollower({
 				deployment,
@@ -168,7 +173,7 @@ describe("eth_getLogs chain follower", () => {
 			const store = createProjectionStore({
 				indexerId: "follower-fault-test",
 				deployments: [deployment],
-				resolveBlockTimestamp: createRpcBlockTimestampResolver(client),
+				resolveBlockClock: createRpcBlockClockResolver(client),
 			});
 
 			assert.throws(
@@ -431,6 +436,78 @@ describe("eth_getLogs chain follower", () => {
 			rpc.revertTo(9n, 9n);
 			await follower.syncOnce();
 			assert.deepEqual((await served()).poolIds, []);
+		} finally {
+			await rpc.close();
+		}
+	});
+
+	it("accrues confidence over the block numbers contracts read, not the chain's own", async () => {
+		const deployment = makeDeployment();
+		const bond = 5n;
+		const publishedAt = 11n;
+		const head = 40n;
+		const firstContractBlock = 26_000_000n;
+		const blocksPerContractBlock = 4n;
+		const contractBlockOf = (block: bigint) =>
+			firstContractBlock + block / blocksPerContractBlock;
+		const claim = {
+			poolId: 1n,
+			author: AUTHOR_ADDRESS,
+			currentRevision: 1,
+			authorBondWei: bond,
+			pendingBondAdjustmentWei: 0n,
+			bondAdjustmentEffectiveAt: 0n,
+			withdrawalAvailableAt: 0n,
+			pausedWithdrawalSeconds: 0n,
+			operationalState: operationalStateCode.Live,
+			preChallengeOperationalState: operationalStateCode.Draft,
+			adjudicationOutcome: adjudicationOutcomeCode.Unchallenged,
+			adjudicationSource: adjudicationSourceCode.None,
+			lastResolvedAdjudicationOutcome: adjudicationOutcomeCode.Unchallenged,
+			lastResolvedChallengeId: 0n,
+			lastResolvedRevision: 0,
+			confidenceIntegral: 0n,
+			lastConfidenceAccrualBlock: contractBlockOf(publishedAt),
+			createdAtBlock: contractBlockOf(publishedAt),
+			updatedAtBlock: contractBlockOf(publishedAt),
+		};
+		const rpc = await startStubJsonRpcServer(head, [
+			encodeRpcLogRecord(
+				deployment.addresses.claimRegistry,
+				"claimRegistry",
+				"ClaimUpdated",
+				{ claimId: 1n, poolId: 1n, author: AUTHOR_ADDRESS, data: claim },
+				publishedAt,
+				0,
+			),
+		]);
+		rpc.contractBlockOf = contractBlockOf;
+		try {
+			const client = createPublicClient({ transport: http(rpc.url) });
+			const store = createProjectionStore({
+				deployments: [deployment],
+				resolveBlockClock: createRpcBlockClockResolver(client),
+			});
+			const follower = createChainFollower({ deployment, store, client });
+			assert.equal((await follower.syncOnce()).error, null);
+
+			const [served] = await store.listClaims();
+			assert.equal(served?.lastConfidenceAccrualBlock, contractBlockOf(head));
+			assert.equal(
+				served?.confidenceIntegral,
+				bond * (contractBlockOf(head) - contractBlockOf(publishedAt)),
+			);
+			assert.equal(store.getDeploymentHeadBlock(deployment.deploymentId), head);
+
+			const earlier = 20n;
+			const past = await (await store.getSnapshotAt(earlier))?.getFeed(
+				1n,
+				"pending",
+			);
+			assert.equal(
+				past?.items[0]?.claim.lastConfidenceAccrualBlock,
+				contractBlockOf(earlier),
+			);
 		} finally {
 			await rpc.close();
 		}

@@ -40,7 +40,7 @@ versioned indexer API contract, the event projection, direct chain reads, transa
 and failover across read sources that labels which source answered and whether it was stale.
 
 Feed eligibility and ranking are computed by one function in the client library. Every source
-that builds a feed calls it, so sources given the same chain state return the same feed; a stale
+that builds a feed calls it with claims whose confidence is already evaluated at the read block, so sources given the same chain state return the same feed; a stale
 source can still differ, and is labelled stale. Single records fall back to direct chain reads
 when no indexer is healthy; feed listings are indexer-only.
 

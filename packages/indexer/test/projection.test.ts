@@ -32,6 +32,8 @@ import {
 import { createIndexerServer } from "../src/server/index.ts";
 import {
 	buildPoolConfig,
+	clockAt,
+	clocksAt,
 	encodeContractEventPayload,
 	fixtureBlockTimestamp,
 	makeDeployment,
@@ -178,7 +180,7 @@ describe("event-driven projection reducer and store", () => {
 		const at = (block: bigint) =>
 			projectDeploymentEvents(deployment, events, {
 				asOfBlock: block,
-				asOfTimestamp: block,
+				asOfClock: clockAt(block, block),
 			}).rounds[0];
 		const pending = at(failureBlock);
 		assert.equal(pending?.draftedCurators[0]?.curator, curator);
@@ -575,14 +577,14 @@ describe("event-driven projection reducer and store", () => {
 
 		const ordered = projectDeploymentEvents(deployment, events, {
 			asOfBlock: 25n,
-			asOfTimestamp: t0 + 400n,
+			asOfClock: clockAt(25n, t0 + 400n),
 		});
 		const shuffledAndDuplicated = projectDeploymentEvents(
 			deployment,
 			[...events].reverse().concat(events.slice(0, 6)),
 			{
 				asOfBlock: 25n,
-				asOfTimestamp: t0 + 400n,
+				asOfClock: clockAt(25n, t0 + 400n),
 			},
 		);
 
@@ -662,7 +664,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			15n,
-			t0 + 10n,
+			clocksAt(15n, t0 + 10n),
 			15n,
 		);
 		store.recordLogs(
@@ -687,7 +689,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			20n,
-			t0 + 20n,
+			clocksAt(20n, t0 + 20n),
 			20n,
 		);
 
@@ -875,7 +877,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			scoredBlock,
-			scoredAt,
+			clocksAt(scoredBlock, scoredAt),
 			scoredBlock,
 		);
 
@@ -928,7 +930,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			scoredBlock,
-			scoredAt,
+			clocksAt(scoredBlock, scoredAt),
 			scoredBlock,
 		);
 
@@ -993,7 +995,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			15n,
-			t0 + 30n,
+			clocksAt(15n, t0 + 30n),
 			15n,
 		);
 
@@ -1086,7 +1088,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			18n,
-			t0 + 40n,
+			clocksAt(18n, t0 + 40n),
 			18n,
 		);
 
@@ -1142,7 +1144,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			22n,
-			t0 + 80n,
+			clocksAt(22n, t0 + 80n),
 			22n,
 		);
 
@@ -1377,7 +1379,7 @@ describe("event-driven projection reducer and store", () => {
 
 		const admitting = projectDeploymentEvents(deployment, baseEvents, {
 			asOfBlock: 14n,
-			asOfTimestamp: t0 + 50n,
+			asOfClock: clockAt(14n, t0 + 50n),
 		});
 		assert.equal(
 			admitting.appealChains[0]?.levels[0]?.levelStatus,
@@ -1392,7 +1394,7 @@ describe("event-driven projection reducer and store", () => {
 
 		const forfeited = projectDeploymentEvents(deployment, baseEvents, {
 			asOfBlock: 20n,
-			asOfTimestamp: t0 + 120n,
+			asOfClock: clockAt(20n, t0 + 120n),
 		});
 		const forfeitedClaim = forfeited.claims[0];
 		assert.deepEqual(forfeitedClaim?.relevanceScore, {
@@ -1630,13 +1632,13 @@ describe("event-driven projection reducer and store", () => {
 
 		const held = projectDeploymentEvents(deployment, contestedEvents, {
 			asOfBlock: 16n,
-			asOfTimestamp: t0 + 200n,
+			asOfClock: clockAt(16n, t0 + 200n),
 		});
 		assert.equal(held.claims[0]?.nextRelevanceRoundAt, null);
 
 		const settled = projectDeploymentEvents(deployment, contestedEvents, {
 			asOfBlock: 25n,
-			asOfTimestamp: t0 + 300n,
+			asOfClock: clockAt(25n, t0 + 300n),
 		});
 		assert.equal(settled.appealChains[0]?.status, "Finalized");
 		const settledPool = settled.pools[0];
@@ -1675,13 +1677,13 @@ describe("event-driven projection reducer and store", () => {
 			onFollowPausedChanged(paused) {
 				pausedTransitions.push(paused);
 			},
-			async resolveBlockTimestamp(_deploymentId, blockNumber) {
-				return 1_700_000_000n + blockNumber;
+			async resolveBlockClock(_deploymentId, blockNumber) {
+				return clockAt(blockNumber, 1_700_000_000n + blockNumber);
 			},
 		});
 
 		assert.throws(
-			() => store.recordLogs("missing-dep", [], 11n, 100n),
+			() => store.recordLogs("missing-dep", [], 11n, clocksAt(11n, 100n)),
 			/Unknown deploymentId/,
 		);
 		assert.equal(await store.getSnapshotAt(9n), null);
@@ -1706,7 +1708,7 @@ describe("event-driven projection reducer and store", () => {
 			deployment.deploymentId,
 			[poolEvent],
 			12n,
-			1_700_000_012n,
+			clocksAt(12n, 1_700_000_012n),
 			15n,
 		);
 		store.recordSyncError("rpc timeout");
@@ -1735,16 +1737,22 @@ describe("event-driven projection reducer and store", () => {
 		const deployment = makeDeployment("dep-replay-snapshot", 0, 10);
 		const store = createProjectionStore({
 			deployments: [deployment],
-			resolveBlockTimestamp: async (_deploymentId, block) =>
-				fixtureBlockTimestamp(block),
+			resolveBlockClock: async (_deploymentId, block) =>
+				clockAt(block, fixtureBlockTimestamp(block)),
 		});
 		const head = 13n;
+		const eventBlock = 10n;
 		const recordEmptyHead = () =>
 			store.recordLogs(
 				deployment.deploymentId,
 				[],
 				head,
-				fixtureBlockTimestamp(head),
+				new Map(
+					[eventBlock, head].map((block) => [
+						block,
+						clockAt(block, fixtureBlockTimestamp(block)),
+					]),
+				),
 			);
 		recordEmptyHead();
 		assert.notEqual(await store.getSnapshotAt(12n), null);
@@ -1752,6 +1760,7 @@ describe("event-driven projection reducer and store", () => {
 		store.beginReplay(deployment.deploymentId);
 		assert.notEqual(await store.getSnapshotAt(12n), null);
 		assert.equal(await store.getSnapshotAt(11n), null);
+		assert.notEqual(await store.getSnapshotAt(eventBlock), null);
 
 		recordEmptyHead();
 		store.completeReplay(deployment.deploymentId);
@@ -1904,7 +1913,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			12n,
-			t0 + 20n,
+			clocksAt(12n, t0 + 20n),
 			12n,
 		);
 
@@ -1966,7 +1975,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			14n,
-			t0 + 40n,
+			clocksAt(14n, t0 + 40n),
 			14n,
 		);
 
@@ -1997,7 +2006,7 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			15n,
-			t0 + 50n,
+			clocksAt(15n, t0 + 50n),
 			15n,
 		);
 
@@ -2022,8 +2031,8 @@ describe("event-driven projection reducer and store", () => {
 		const store = createProjectionStore({
 			indexerId: "mixed-heads",
 			deployments: [depA, depB],
-			async resolveBlockTimestamp(_deploymentId, blockNumber) {
-				return 1_700_000_000n + blockNumber;
+			async resolveBlockClock(_deploymentId, blockNumber) {
+				return clockAt(blockNumber, 1_700_000_000n + blockNumber);
 			},
 		});
 
@@ -2081,10 +2090,16 @@ describe("event-driven projection reducer and store", () => {
 				),
 			],
 			322n,
-			tA,
+			clocksAt(322n, tA),
 			325n,
 		);
-		store.recordLogs(depB.deploymentId, [], 1_322n, tB, 1_322n);
+		store.recordLogs(
+			depB.deploymentId,
+			[],
+			1_322n,
+			clocksAt(1_322n, tB),
+			1_322n,
+		);
 
 		const claimA = await store.getClaim(poolId, claimId, depA.deploymentId);
 		assert.equal(claimA?.currentBlock, 322n);

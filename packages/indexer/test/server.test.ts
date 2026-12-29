@@ -30,6 +30,8 @@ import {
 } from "../src/server/http-server.ts";
 import type { ReadModel } from "../src/server/read-model.ts";
 import {
+	clockAt,
+	clocksAt,
 	fixtureBlockTimestamp,
 	makeDeployment,
 } from "./helpers/rpc-fixtures.ts";
@@ -498,8 +500,8 @@ describe("Indexer HTTP server conformance and fault switches", () => {
 		const syncedDeployment = makeDeployment("dep-synced", 1);
 		const store = createProjectionStore({
 			deployments: [laggingDeployment, syncedDeployment],
-			resolveBlockTimestamp: async (_deploymentId, blockNumber) =>
-				fixtureBlockTimestamp(blockNumber),
+			resolveBlockClock: async (_deploymentId, blockNumber) =>
+				clockAt(blockNumber, fixtureBlockTimestamp(blockNumber)),
 		});
 		const recordHeads = (
 			{ deploymentId }: DeploymentConfig,
@@ -510,7 +512,7 @@ describe("Indexer HTTP server conformance and fault switches", () => {
 				deploymentId,
 				[],
 				headBlock,
-				fixtureBlockTimestamp(headBlock),
+				clocksAt(headBlock, fixtureBlockTimestamp(headBlock)),
 				chainHeadBlock,
 			);
 		recordHeads(laggingDeployment, 322n, 325n);
