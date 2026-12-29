@@ -154,7 +154,6 @@ BP-1293-b,,packages/content/test/gateway-client.test.ts::falls back when the fir
 BP-1293-c,,packages/indexer/test/server.test.ts::reports lag accurately when chain head advances past headBlock
 BP-1298-a,packages/sdk/src/failover.ts,
 BP-1322-d,packages/sdk/src/deployment.ts,
-BP-1354-c,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::keeps an exited claim in the archive even with the highest recorded score
 BP-1381-a,packages/sdk/src/write/calls.ts,
 BP-1383-a,packages/indexer/src/projection/store.ts,
 FP-0244-b,packages/content/src/defaultNewsPool.ts,"packages/content/test/policy-fields.test.ts::explain what a relevance number means, band by band over the whole scale"
