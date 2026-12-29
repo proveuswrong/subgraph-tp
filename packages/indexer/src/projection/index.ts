@@ -29,7 +29,9 @@ export {
 	DEFAULT_MAX_BLOCK_RANGE,
 	DEFAULT_POLL_INTERVAL_MS,
 	type FollowerRpcClient,
+	LONGEST_TIMER_MS,
 	NO_BLOCK_NUMBER_CACHE_MS,
+	requirePollInterval,
 } from "./follower.ts";
 export {
 	createProjectionStore,

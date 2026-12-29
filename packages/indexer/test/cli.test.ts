@@ -7,6 +7,10 @@ import { createIndexerClient } from "@truth-post/sdk";
 import type { Address } from "viem";
 import { parseIndexerCliArgs, startIndexerFromCli } from "../src/cli.ts";
 import {
+	DEFAULT_POLL_INTERVAL_MS,
+	LONGEST_TIMER_MS,
+} from "../src/projection/index.ts";
+import {
 	DEFAULT_INDEXER_CORS_ORIGIN,
 	DEFAULT_INDEXER_HOST,
 	DEFAULT_INDEXER_PORT,
@@ -75,6 +79,8 @@ describe("Indexer CLI argument parsing and startup", () => {
 				String(FIXTURE_PORT),
 				"--rpc-url",
 				"http://127.0.0.1:8545",
+				"--poll-interval",
+				"3000",
 				"--data-dir",
 				"/tmp/indexer-secondary",
 				"--gateway-url",
@@ -93,6 +99,7 @@ describe("Indexer CLI argument parsing and startup", () => {
 		assert.equal(fromCli.host, "0.0.0.0");
 		assert.equal(fromCli.port, FIXTURE_PORT);
 		assert.equal(fromCli.rpcUrl, "http://127.0.0.1:8545");
+		assert.equal(fromCli.pollIntervalMs, 3_000);
 		assert.equal(fromCli.dataDir, "/tmp/indexer-secondary");
 		assert.deepEqual(fromCli.gatewayUrls, [
 			"http://127.0.0.1:28551",
@@ -111,6 +118,7 @@ describe("Indexer CLI argument parsing and startup", () => {
 		assert.equal(fromEnv.port, DEFAULT_INDEXER_PORT);
 		assert.equal(fromEnv.corsOrigin, DEFAULT_INDEXER_CORS_ORIGIN);
 		assert.equal(fromEnv.enableFaultSwitches, false);
+		assert.equal(fromEnv.pollIntervalMs, DEFAULT_POLL_INTERVAL_MS);
 		assert.deepEqual(fromEnv.gatewayUrls, [
 			"http://127.0.0.1:28551",
 			"http://127.0.0.1:28552",
@@ -142,6 +150,16 @@ describe("Indexer CLI argument parsing and startup", () => {
 			() => parseIndexerCliArgs(["--deployment", "/tmp/d.json", "--bogus"], {}),
 			/Unknown option/,
 		);
+		for (const interval of ["0.5", "soon", String(LONGEST_TIMER_MS + 1)]) {
+			assert.throws(
+				() =>
+					parseIndexerCliArgs(
+						["--deployment", "/tmp/d.json", "--poll-interval", interval],
+						{},
+					),
+				/must be between 1 and/,
+			);
+		}
 		const helpConfig = parseIndexerCliArgs(["--help"], {});
 		assert.equal(helpConfig.help, true);
 	});

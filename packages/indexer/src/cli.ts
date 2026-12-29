@@ -13,7 +13,9 @@ import {
 	createChainFollower,
 	createProjectionStore,
 	createRpcBlockClockResolver,
+	DEFAULT_POLL_INTERVAL_MS,
 	NO_BLOCK_NUMBER_CACHE_MS,
+	requirePollInterval,
 } from "./projection/index.ts";
 import { createContentSearchResolver } from "./server/content-search.ts";
 import {
@@ -67,6 +69,12 @@ const CLI_OPTIONS = {
 		valueName: "<url>",
 		envVar: "TRUTH_POST_RPC_URL",
 		description: "JSON-RPC endpoint for live chain head & lag",
+	},
+	pollInterval: {
+		flag: "--poll-interval",
+		valueName: "<ms>",
+		envVar: "TRUTH_POST_INDEXER_POLL_INTERVAL_MS",
+		description: `Milliseconds between looks at the chain (default: ${String(DEFAULT_POLL_INTERVAL_MS)})`,
 	},
 	dataDir: {
 		flag: "--data-dir",
@@ -140,6 +148,7 @@ export interface IndexerCliConfig {
 	readonly deploymentPath: string;
 	readonly rpcUrl?: string;
 	readonly dataDir?: string;
+	readonly pollIntervalMs: number;
 	readonly gatewayUrls: readonly string[];
 	readonly indexerId: string;
 	readonly corsOrigin: string;
@@ -159,7 +168,6 @@ export interface StartIndexerCliOptions {
 		ctx: IndexerCliReadModelContext,
 	) => Promise<ReadModel> | ReadModel;
 	readonly getChainHeadBlock?: () => Promise<bigint | null>;
-	readonly pollIntervalMs?: number;
 	readonly maxBlockRange?: bigint;
 }
 
@@ -217,6 +225,7 @@ export function parseIndexerCliArgs(
 	let rawPort = env[CLI_OPTIONS.port.envVar];
 	let deploymentPath = env[CLI_OPTIONS.deployment.envVar] ?? "";
 	let rpcUrl = env[CLI_OPTIONS.rpcUrl.envVar];
+	let rawPollInterval = env[CLI_OPTIONS.pollInterval.envVar];
 	let dataDir = env[CLI_OPTIONS.dataDir.envVar];
 	let indexerId = env[CLI_OPTIONS.id.envVar];
 	let corsOrigin =
@@ -263,6 +272,9 @@ export function parseIndexerCliArgs(
 			case "rpcUrl":
 				rpcUrl = value;
 				break;
+			case "pollInterval":
+				rawPollInterval = value;
+				break;
 			case "dataDir":
 				dataDir = value;
 				break;
@@ -299,6 +311,10 @@ export function parseIndexerCliArgs(
 		port,
 		deploymentPath,
 		...(rpcUrl !== undefined && rpcUrl.length > 0 ? { rpcUrl } : {}),
+		pollIntervalMs:
+			!help && rawPollInterval !== undefined
+				? requirePollInterval(Number(rawPollInterval))
+				: DEFAULT_POLL_INTERVAL_MS,
 		...(dataDir !== undefined && dataDir.length > 0 ? { dataDir } : {}),
 		gatewayUrls,
 		indexerId:
@@ -374,9 +390,7 @@ export async function startIndexerFromCli(
 				deployment,
 				store,
 				client: rpcClient,
-				...(options.pollIntervalMs !== undefined
-					? { pollIntervalMs: options.pollIntervalMs }
-					: {}),
+				pollIntervalMs: config.pollIntervalMs,
 				...(options.maxBlockRange !== undefined
 					? { maxBlockRange: options.maxBlockRange }
 					: {}),

@@ -14,6 +14,9 @@ export const DEFAULT_POLL_INTERVAL_MS = 500;
 export const DEFAULT_MAX_BLOCK_RANGE = 2_000n;
 export const NO_BLOCK_NUMBER_CACHE_MS = 0;
 
+const SHORTEST_TIMER_MS = 1;
+export const LONGEST_TIMER_MS = 2 ** 31 - 1;
+
 const ZERO_BIGINT = 0n;
 const ONE_BIGINT = 1n;
 const MAX_MID_WINDOW_REORG_RETRIES = 2;
@@ -49,6 +52,18 @@ export interface ChainFollower {
 	isRunning(): boolean;
 }
 
+/** Returns `pollIntervalMs`, or throws when a chain cannot be polled at that interval. */
+export function requirePollInterval(pollIntervalMs: number): number {
+	if (
+		!(pollIntervalMs >= SHORTEST_TIMER_MS && pollIntervalMs <= LONGEST_TIMER_MS)
+	) {
+		throw new RangeError(
+			`pollIntervalMs must be between ${String(SHORTEST_TIMER_MS)} and ${String(LONGEST_TIMER_MS)}, received ${String(pollIntervalMs)}`,
+		);
+	}
+	return pollIntervalMs;
+}
+
 function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }
@@ -60,11 +75,7 @@ export function createChainFollower(
 	const pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
 	const maxBlockRange = options.maxBlockRange ?? DEFAULT_MAX_BLOCK_RANGE;
 
-	if (!Number.isFinite(pollIntervalMs) || pollIntervalMs <= 0) {
-		throw new RangeError(
-			`pollIntervalMs must be a positive finite number, received ${String(pollIntervalMs)}`,
-		);
-	}
+	requirePollInterval(pollIntervalMs);
 	if (maxBlockRange <= ZERO_BIGINT) {
 		throw new RangeError(
 			`maxBlockRange must be positive, received ${maxBlockRange.toString()}`,

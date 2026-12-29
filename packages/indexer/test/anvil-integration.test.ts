@@ -212,10 +212,10 @@ describe("live Anvil indexer integration", () => {
 				EPHEMERAL_PORT_ARG,
 				"--id",
 				"anvil-integration",
+				"--poll-interval",
+				String(POLL_INTERVAL_MS),
 			]);
-			const started = await startIndexerFromCli(cliOptions, {
-				pollIntervalMs: POLL_INTERVAL_MS,
-			});
+			const started = await startIndexerFromCli(cliOptions);
 			closeIndexer = started.close;
 
 			const client = createIndexerClient({ baseUrl: started.baseUrl });
@@ -362,8 +362,9 @@ describe("live Anvil indexer integration", () => {
 					EPHEMERAL_PORT_ARG,
 					"--id",
 					"anvil-cold-replay",
+					"--poll-interval",
+					String(POLL_INTERVAL_MS),
 				]),
-				{ pollIntervalMs: POLL_INTERVAL_MS },
 			);
 			try {
 				const coldClient = createIndexerClient({ baseUrl: coldStart.baseUrl });
