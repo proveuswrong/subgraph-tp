@@ -117,6 +117,7 @@ export function buildPoolConfig(arbitrator: Address, slug = "truth-post-news") {
 		evidencePolicy: policy("bafkreievidence"),
 		relevancePolicy: policy("bafkreirelevance"),
 		withdrawalCooldownSeconds: d.withdrawalCooldownSeconds,
+		minAuthorBondWei: d.minAuthorBondWei,
 		protocolGracePeriodSeconds: d.protocolGracePeriodSeconds,
 		challenge: {
 			minChallengeStakeWei: d.minChallengeStakeWei,
@@ -143,6 +144,7 @@ export function buildPoolConfig(arbitrator: Address, slug = "truth-post-news") {
 			appealFundingSeconds: d.appealFundingSeconds,
 			appealContributionMultiplierWad: d.appealContributionMultiplierWad,
 			minFirstContributionWei: d.minFirstContributionWei,
+			maxRandomnessFeeWei: d.maxRandomnessFeeWei,
 		},
 		reputation: {
 			authorReputationDecayBpsPerEpoch: d.authorReputationDecayBpsPerEpoch,

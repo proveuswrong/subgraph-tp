@@ -1569,6 +1569,15 @@ describe("event-driven projection reducer and store", () => {
 			decodeOrThrow(
 				deployment,
 				"appealChains",
+				"RandomnessBought",
+				{ levelId: 2n, amountWei: (3n * WAD) / 10n },
+				14n,
+				t0 + 120n,
+				1,
+			),
+			decodeOrThrow(
+				deployment,
+				"appealChains",
 				"LevelOpened",
 				{
 					levelId: 3n,
@@ -1654,9 +1663,9 @@ describe("event-driven projection reducer and store", () => {
 			(e) => e.entitlementId === "appeal-contribution:11",
 		);
 		assert.equal(payout10?.kind, "EthAppealPayout");
-		assert.equal(payout10?.amount, WAD);
+		assert.equal(payout10?.amount, (8n * WAD) / 10n);
 		assert.equal(payout11?.kind, "EthAppealPayout");
-		assert.equal(payout11?.amount, WAD / 2n);
+		assert.equal(payout11?.amount, (4n * WAD) / 10n);
 	});
 
 	it("validates store config, tracks sync errors and pause callbacks, and resets deployment state", async () => {
@@ -2017,6 +2026,53 @@ describe("event-driven projection reducer and store", () => {
 				.sort((a, b) => Number(a.challengeId - b.challengeId))
 				.map((c) => c.queuePosition),
 			[0, 0, 0, 1],
+		);
+
+		const lastRefunded = 4n;
+		const filedLater = 5n;
+		store.recordLogs(
+			deployment.deploymentId,
+			[
+				decodeOrThrow(
+					deployment,
+					"challengeManager",
+					"QueueRefunded",
+					{ claimId, throughId: lastRefunded },
+					16n,
+					t0 + 60n,
+					0,
+				),
+				decodeOrThrow(
+					deployment,
+					"challengeManager",
+					"ChallengeUpdated",
+					{
+						challengeId: filedLater,
+						claimId,
+						data: makeChallengeData(challengeStatusCode.Queued, 1n),
+					},
+					17n,
+					t0 + 70n,
+					0,
+				),
+			],
+			17n,
+			clocksAt(17n, t0 + 70n),
+			17n,
+		);
+
+		const afterRefund = await store.getClaim(poolId, claimId);
+		assert.deepEqual(
+			afterRefund?.challenges
+				.filter(({ challengeId }) =>
+					[lastRefunded, filedLater].includes(challengeId),
+				)
+				.sort((a, b) => Number(a.challengeId - b.challengeId))
+				.map((c) => [c.status, c.queuePosition]),
+			[
+				["Refunded", 0],
+				["Queued", 1],
+			],
 		);
 	});
 

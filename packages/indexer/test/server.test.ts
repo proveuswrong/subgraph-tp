@@ -70,6 +70,7 @@ function createTestDataset(
 		evidencePolicy: { version: 1, contentHash: ZERO_HASH, cid: SAMPLE_CID },
 		relevancePolicy: { version: 1, contentHash: ZERO_HASH, cid: SAMPLE_CID },
 		withdrawalCooldownSeconds: 3600n,
+		minAuthorBondWei: 1n,
 		protocolGracePeriodSeconds: 600n,
 		challengeParams: {
 			minChallengeStakeWei: 1_000_000_000_000_000n,
@@ -96,6 +97,7 @@ function createTestDataset(
 			appealFundingSeconds: 600n,
 			appealContributionMultiplierWad: 2_000_000_000_000_000_000n,
 			minFirstContributionWei: 1n,
+			maxRandomnessFeeWei: 1n,
 		},
 		reputationParams: {
 			authorReputationDecayBpsPerEpoch: 100,
