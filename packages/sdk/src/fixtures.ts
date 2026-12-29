@@ -118,6 +118,7 @@ function makeFixturePool(): Pool {
 			appealAdmissionSeconds: d.appealAdmissionSeconds,
 			appealFundingSeconds: d.appealFundingSeconds,
 			appealContributionMultiplierWad: d.appealContributionMultiplierWad,
+			minFirstContributionWei: d.minFirstContributionWei,
 		},
 		reputationParams: {
 			authorReputationDecayBpsPerEpoch: d.authorReputationDecayBpsPerEpoch,
@@ -321,6 +322,7 @@ function makeBaseClaim(
 		pendingBondAdjustmentWei: null,
 		bondAdjustmentEffectiveAt: null,
 		withdrawalAvailableAt: null,
+		pausedWithdrawalSeconds: null,
 		operationalState: "Live",
 		preChallengeOperationalState: null,
 		adjudicationOutcome: "Unchallenged",

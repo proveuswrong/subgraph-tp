@@ -6,13 +6,14 @@ import {
 	disputePhaseNames,
 } from "@truth-post/sdk/abis";
 import { type Address, keccak256, parseEther, stringToHex } from "viem";
-import { readClaimAdjudication } from "../src/chain/index.ts";
+import { readClaim, readClaimAdjudication } from "../src/chain/index.ts";
 import {
 	evidenceForChallenge,
 	prepareAdvancePhase,
 	prepareExecuteRuling,
 	prepareFileChallenge,
 	prepareGiveRuling,
+	prepareInitiateWithdrawal,
 	prepareSubmitEvidence,
 	prepareSubmitPreChallengeEvidence,
 	resolveDeploymentId,
@@ -276,6 +277,26 @@ describe(
 			assert.deepEqual(
 				disputes.map((d) => [d.phase, d.finalRuling, d.adjudicationSource]),
 				[["Finalized", null, "Refusal"]],
+			);
+		});
+
+		it("reports the wait left on a withdrawal that a challenge interrupts", async () => {
+			const claimId = await protocol.publish("leaving", BOND);
+			await protocol.send(
+				prepareInitiateWithdrawal({
+					deployment: protocol.deployment,
+					claimId,
+				}),
+			);
+			const leaving = await readClaim(local.source, claimId);
+			assert.equal(leaving?.pausedWithdrawalSeconds, null);
+			await challenge(claimId, firstChallenger, "leaving");
+			const { timestamp } = await local.source.client.getBlock();
+			const interrupted = await readClaim(local.source, claimId);
+			assert.equal(interrupted?.withdrawalAvailableAt, null);
+			assert.equal(
+				interrupted?.pausedWithdrawalSeconds,
+				(leaving?.withdrawalAvailableAt ?? timestamp) - timestamp,
 			);
 		});
 

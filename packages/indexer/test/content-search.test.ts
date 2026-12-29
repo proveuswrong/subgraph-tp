@@ -36,6 +36,7 @@ function makeClaim(claimId: bigint, claimManifestCid: string): Claim {
 		pendingBondAdjustmentWei: null,
 		bondAdjustmentEffectiveAt: null,
 		withdrawalAvailableAt: null,
+		pausedWithdrawalSeconds: null,
 		operationalState: "Live",
 		preChallengeOperationalState: null,
 		adjudicationOutcome: "Unchallenged",

@@ -93,6 +93,7 @@ function createTestDataset(
 			appealAdmissionSeconds: 600n,
 			appealFundingSeconds: 600n,
 			appealContributionMultiplierWad: 2_000_000_000_000_000_000n,
+			minFirstContributionWei: 1n,
 		},
 		reputationParams: {
 			authorReputationDecayBpsPerEpoch: 100,
@@ -140,6 +141,7 @@ function createTestDataset(
 		pendingBondAdjustmentWei: null,
 		bondAdjustmentEffectiveAt: null,
 		withdrawalAvailableAt: null,
+		pausedWithdrawalSeconds: null,
 		operationalState: "Live" as const,
 		preChallengeOperationalState: null,
 		adjudicationOutcome: "Unchallenged" as const,

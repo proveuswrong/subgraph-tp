@@ -129,6 +129,7 @@ export function buildPoolConfig(arbitrator: Address, slug = "truth-post-news") {
 			appealAdmissionSeconds: d.appealAdmissionSeconds,
 			appealFundingSeconds: d.appealFundingSeconds,
 			appealContributionMultiplierWad: d.appealContributionMultiplierWad,
+			minFirstContributionWei: d.minFirstContributionWei,
 		},
 		reputation: {
 			authorReputationDecayBpsPerEpoch: d.authorReputationDecayBpsPerEpoch,
