@@ -306,6 +306,7 @@ export const evidenceItemSchema = objectSchema("EvidenceItem", {
 	itemId: expectBigInt,
 	claimId: expectBigInt,
 	challengeId: expectNullable(expectBigInt),
+	revision: expectNumber,
 	submittedBy: expectAddress,
 	submittedAt: expectBigInt,
 	label: expectNullable(expectString),

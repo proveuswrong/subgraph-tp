@@ -956,6 +956,7 @@ function applyChallengeManagerEvent(
 			itemId,
 			claimId: data.claimId,
 			challengeId: data.challengeId === ZERO_BIGINT ? null : data.challengeId,
+			revision: data.revision,
 			submittedBy: data.submittedBy,
 			submittedAt: data.submittedAt,
 			label: null,

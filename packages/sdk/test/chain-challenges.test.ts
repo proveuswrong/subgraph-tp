@@ -8,6 +8,7 @@ import {
 import { type Address, keccak256, parseEther, stringToHex } from "viem";
 import { readClaimAdjudication } from "../src/chain/index.ts";
 import {
+	evidenceForChallenge,
 	prepareAdvancePhase,
 	prepareExecuteRuling,
 	prepareFileChallenge,
@@ -225,6 +226,22 @@ describe(
 				],
 			);
 			assert.equal(items[0]?.contentHash, evidence("author").contentHash);
+		});
+
+		it("gives every challenge of a claim version what the author added to it beforehand", async () => {
+			const { challenges, evidence: items } = await readClaimAdjudication(
+				local.source,
+				challenged,
+			);
+			assert.deepEqual(
+				challenges.map((challenge) =>
+					evidenceForChallenge(items, challenge).map((item) => item.uriOrCid),
+				),
+				[
+					["author", "first:counter", "rebuttal"],
+					["author", "second:counter"],
+				],
+			);
 		});
 
 		it("reports a settled challenge once, with the dispute's final ruling", async () => {

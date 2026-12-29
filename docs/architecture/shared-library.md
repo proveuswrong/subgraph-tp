@@ -54,7 +54,8 @@ equal records; a
 locked appeal contribution, which owes nothing yet, appears only as a payment, never as an
 entitlement. Challenge, dispute and evidence records come from the challenge manager's views
 rather than its events, so a dispute's phase is the arbitrator's at the read block even when no
-event has recorded it. `createChainSourceHandle` offers these reads to failover as a source of kind
+event has recorded it. `evidenceForChallenge` is the one definition of which items a dispute's jurors
+should see, including what the author added to the same claim revision before the challenge. `createChainSourceHandle` offers these reads to failover as a source of kind
 `chain` whose freshness is the chain head; a pool record from it has no health, which summarizes
 indexed history, and reads that need an indexer reject with `IndexerRequiredError`. Its claim
 details take rounds, appeal chains and the confidence percentile from the event projection, folded
