@@ -49,6 +49,7 @@ export async function readSafeguards(source: ChainSource, at?: bigint) {
 		paused,
 		stopped,
 		caps: powerActive ? caps : null,
+		time,
 		behindSeconds: block.timestamp - time,
 		powerEndsAt,
 	};
