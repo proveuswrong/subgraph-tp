@@ -16,7 +16,11 @@ confirms an upload only once Pinata, or an IPFS node interface such as Filebase'
 the same identifier; the token goes to that service only, never to an uploader. Gateways whose services share a host name count as one pin. At its boundary,
 every stored blob is keyed strictly by the CID of its bytes, publish redundancy groups receipts
 sharing any resolved endpoint, `storeId`, `gatewayId` or public service into one independent pin, and semantic lint
-warnings never block publication.
+warnings never block publication. An evidence policy is published as plain text that jurors read, with the
+same rules as data at its end; the text is generated from the data, and
+`readEvidencePolicy` refuses a document whose text and data disagree. A pool package is refused
+when its claim template does not allow every source the evidence policy accepts. Under a policy with the default
+burden of proof, the lint warns an author whose evidence includes no record from an accepted source.
 
 ## Off-chain read path
 

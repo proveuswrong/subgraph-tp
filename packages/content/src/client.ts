@@ -132,6 +132,11 @@ export interface ContentClient {
 	fetchBytes(cid: string): Promise<VerifiedFetchResult<Uint8Array>>;
 	fetchJson(cid: string): Promise<VerifiedFetchResult<unknown>>;
 	fetchJson<T>(cid: string, schema: Schema<T>): Promise<VerifiedFetchResult<T>>;
+	/** Reads a text document with `read`, which throws when the text is not what it should be. */
+	fetchText<T>(
+		cid: string,
+		read: (text: string) => T,
+	): Promise<VerifiedFetchResult<T>>;
 	publishBytes(bytes: Uint8Array): Promise<PublishResult>;
 	publishJson(value: unknown): Promise<PublishResult>;
 	checkHealth(): Promise<GatewayHealthReport[]>;
@@ -299,6 +304,22 @@ export function createContentClient(
 		return { ...raw, value: parsed };
 	}
 
+	async function fetchText<T>(
+		cid: string,
+		read: (text: string) => T,
+	): Promise<VerifiedFetchResult<T>> {
+		const raw = await fetchBytes(cid);
+		try {
+			return { ...raw, value: read(utf8Decoder.decode(raw.value)) };
+		} catch (err) {
+			throw new ContentFetchError(
+				cid,
+				raw.attempts,
+				`Failed to read ${cid}: ${errorMessage(err)}`,
+			);
+		}
+	}
+
 	async function publishBytes(bytes: Uint8Array): Promise<PublishResult> {
 		const snapshot = new Uint8Array(bytes.byteLength);
 		snapshot.set(bytes);
@@ -432,6 +453,7 @@ export function createContentClient(
 	return {
 		fetchBytes,
 		fetchJson,
+		fetchText,
 		publishBytes,
 		publishJson,
 		checkHealth,

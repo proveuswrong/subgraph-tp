@@ -35,7 +35,8 @@ events at any time.
 
 `packages/content` maps each document to an identifier that corresponds one to one with the hash
 stored on chain. Every fetched document is verified against its identifier before use, from any
-gateway. The court's jurors read the documents on public IPFS, so a gateway can front a pinning
+gateway. The evidence policy is plain text that carries
+its rules as data and is refused when the two disagree; the other pool documents are canonical JSON. The court's jurors read the documents on public IPFS, so a gateway can front a pinning
 service there. It acknowledges an upload only when the service holds the same identifier, and refuses
 documents too large for that. Gateways that share a service host count as one independent copy. The
 service's secret is sent to that service only and never to those who upload.
