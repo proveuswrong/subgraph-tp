@@ -31,7 +31,8 @@ block and snapshot timestamp in multi-deployment datasets, with nullable `PoolRe
 direct-chain readers), and multi-source failover with provenance (fresh indexers first, direct-chain
 fallback unless indexer-only, then stale indexers labelled stale, preserving source-reported
 `lagBlocks` alongside head delta and exporting `provenanceAtBlock` to recompute lag and staleness
-at a response's block).
+at a response's block). A handle from `createIndexerSourceHandle` is stale past `maxIndexerLagBlocks(chainId)`, which is half a
+minute of blocks on Arbitrum One and Arbitrum Sepolia, where 12 blocks are only 3 seconds, and 12 blocks elsewhere.
 
 The browser-safe event projection module lives in `packages/sdk/src/projection` (exported via
 `@truth-post/sdk` and `@truth-post/sdk/projection`). Its pure core decodes protocol logs against the
