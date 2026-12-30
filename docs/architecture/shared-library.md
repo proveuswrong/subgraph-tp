@@ -11,9 +11,11 @@ fetch/publish (`@truth-post/content`), and the local HTTP content gateway
 (`@truth-post/content/gateway`). The root export is browser-safe and consumed by the interface,
 `packages/indexer`, `packages/sdk` and the local stack. Each local gateway stores blobs in its configured
 filesystem directory (identified by a store identifier it persists there) and holds opt-in fault switches in
-per-process memory. At its boundary,
+per-process memory. A gateway given a pinning service file (`--pinning-service`: `kind`, `endpoint`, `token`)
+confirms an upload only once Pinata, or an IPFS node interface such as Filebase's, has put it on public IPFS under
+the same identifier; the token goes to that service only, never to an uploader. Gateways whose services share a host name count as one pin. At its boundary,
 every stored blob is keyed strictly by the CID of its bytes, publish redundancy groups receipts
-sharing any resolved endpoint, `storeId`, or `gatewayId` into one independent pin, and semantic lint
+sharing any resolved endpoint, `storeId`, `gatewayId` or public service into one independent pin, and semantic lint
 warnings never block publication.
 
 ## Off-chain read path

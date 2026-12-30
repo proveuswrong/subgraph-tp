@@ -14,10 +14,12 @@ import {
 	GATEWAY_UPLOAD_PATHS,
 	type GatewayBlobUploadResponse,
 	type GatewayHealthResponse,
+	PINNING_TIMEOUT_MS,
 } from "./protocol.ts";
 import { type Schema, validate } from "./schema.ts";
 
 const DEFAULT_TIMEOUT_MS = 5_000;
+const DEFAULT_PUBLISH_TIMEOUT_MS = PINNING_TIMEOUT_MS + DEFAULT_TIMEOUT_MS;
 const DEFAULT_MIN_REDUNDANCY_PINS = 2;
 const utf8Decoder = new TextDecoder("utf-8", { fatal: true });
 
@@ -29,6 +31,8 @@ export interface GatewayEndpoint {
 export interface ContentClientConfig {
 	gateways: readonly GatewayEndpoint[];
 	timeoutMs?: number;
+	/** Must leave a gateway `PINNING_TIMEOUT_MS` for its public service. Defaults to `timeoutMs` if that is set. */
+	publishTimeoutMs?: number;
 	minRedundancyPins?: number;
 	fetchImpl?: typeof fetch;
 }
@@ -183,6 +187,8 @@ export function createContentClient(
 	config: ContentClientConfig,
 ): ContentClient {
 	const timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+	const publishTimeoutMs =
+		config.publishTimeoutMs ?? config.timeoutMs ?? DEFAULT_PUBLISH_TIMEOUT_MS;
 	const minPins = config.minRedundancyPins ?? DEFAULT_MIN_REDUNDANCY_PINS;
 	const fetchImpl = config.fetchImpl ?? globalThis.fetch;
 
@@ -309,7 +315,7 @@ export function createContentClient(
 				try {
 					const outcome = await requestWithTimeout(
 						fetchImpl,
-						timeoutMs,
+						publishTimeoutMs,
 						url,
 						{
 							method: GATEWAY_ENDPOINT_METHODS.uploadBlob,
@@ -350,6 +356,9 @@ export function createContentClient(
 						outcome.value.body.gatewayId.length > 0
 					) {
 						keys.push(`gateway:${outcome.value.body.gatewayId}`);
+					}
+					if (typeof outcome.value.body.publicService === "string") {
+						keys.push(`service:${outcome.value.body.publicService}`);
 					}
 					pinIdentityKeys.push(keys);
 				} catch (err) {
