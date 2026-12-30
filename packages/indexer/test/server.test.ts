@@ -208,7 +208,6 @@ function createTestDataset(
 			},
 		],
 		settlements: [settlement],
-		meanScore: currentRevision.adoptedScore,
 		stdDevWad: 0n,
 		epsilonSigmaWad: pool.relevanceParams.epsilonSigmaWad,
 		coherentCurators: [CURATOR],
