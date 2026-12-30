@@ -239,13 +239,12 @@ describe("event-driven projection reducer and store", () => {
 			decodeOrThrow(
 				deployment,
 				"stakeLedger",
-				"StakeDeposited",
+				"TicketsChanged",
 				{
 					poolId,
 					curator: ADDRESSES.curator1,
-					stakeId: 1n,
-					amount: 10n * WAD,
-					depositedAfter: 10n * WAD,
+					tickets: 10n,
+					poolTickets: 10n,
 				},
 				12n,
 				t0 + 10n,
@@ -254,12 +253,13 @@ describe("event-driven projection reducer and store", () => {
 			decodeOrThrow(
 				deployment,
 				"stakeLedger",
-				"TicketsChanged",
+				"StakeDeposited",
 				{
 					poolId,
 					curator: ADDRESSES.curator1,
-					tickets: 10n,
-					poolTickets: 10n,
+					stakeId: 1n,
+					amount: 10n * WAD,
+					depositedAfter: 10n * WAD,
 				},
 				12n,
 				t0 + 10n,
@@ -589,6 +589,7 @@ describe("event-driven projection reducer and store", () => {
 		);
 
 		assert.deepEqual(shuffledAndDuplicated, ordered);
+		assert.equal(ordered.stakes[0]?.seatCount, 10n);
 		assert.equal(ordered.claims.length, 1);
 		const claim = ordered.claims[0];
 		assert.ok(claim !== undefined);
