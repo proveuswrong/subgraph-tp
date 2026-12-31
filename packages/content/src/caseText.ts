@@ -111,12 +111,12 @@ const evidenceText = readableDocument(
 		),
 		...optional("Passage quoted as concerning the claim", item.quotedPassage),
 		...optional("Statement", item.authorStatement),
-		item.sourceText
-			? section("Text of the source", quoted(item.sourceText))
-			: section(
-					"Text of the source",
-					"Not included. Open the file named above.",
-				),
+		section(
+			"Text of the source",
+			item.sourceText
+				? quoted(item.sourceText)
+				: "Not included. Open the file named above.",
+		),
 	],
 );
 

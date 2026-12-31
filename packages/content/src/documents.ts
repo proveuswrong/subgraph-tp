@@ -240,7 +240,7 @@ export const EvidenceItemSchema = s.object({
 	claimId: s.optional(ClaimIdSchema),
 	challengeId: s.nullable(nonEmptyString),
 	label: nonEmptyString,
-	sourceClass: s.string({ pattern: /^\S+(?: \S+)*$/ }),
+	sourceClass,
 	uriOrCid: s.string({ pattern: /^\S+$/ }),
 	contentHash: s.hex32(),
 	publishedAt: s.isoDateTime(),

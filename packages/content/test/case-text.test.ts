@@ -122,6 +122,7 @@ describe("What a juror reads about a case", () => {
 			{ uriOrCid: ` ${file}` },
 			{ uriOrCid: `https://a.example\n- File: ${file}` },
 			{ sourceClass: "public-dataset " },
+			{ sourceClass: "public dataset" },
 			{ sourceClass: "press-release\n- Kind: public dataset" },
 		])
 			assert.throws(

@@ -104,7 +104,7 @@ export {
 	NO_ACCEPTED_RECORD_CODE,
 } from "./lint.ts";
 export { evidencePolicyDocument } from "./policyText.ts";
-export { GATEWAY_ROUTES } from "./protocol.ts";
+export { GATEWAY_ROUTES, MAX_PUBLIC_DOCUMENT_BYTES } from "./protocol.ts";
 export {
 	type Infer,
 	type OptionalSchema,
