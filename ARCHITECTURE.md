@@ -44,6 +44,8 @@ service's secret is sent to that service only and never to those who upload.
 `packages/sdk` holds the deployment-keyed read model, exact-fraction arithmetic, the
 versioned indexer API contract, the event projection, direct chain reads, transaction preparation,
 and failover across read sources that labels which source answered and whether it was stale.
+Before a wallet sends a prepared transaction, the library simulates it, estimates its gas at the pending block and adds a
+reserve within the block's limit, because a change of stake costs more in a new Ethereum block than the estimate can show.
 
 Feed eligibility and ranking are computed by one function in the client library. Every source
 that builds a feed calls it with claims whose confidence is already evaluated at the read block, so sources given the same chain state return the same feed; a stale
