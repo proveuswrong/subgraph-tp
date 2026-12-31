@@ -9,9 +9,9 @@ const LINE_BREAK = /\r\n|[\r\n\u2028\u2029]/;
 const BACKTICKS = /`+/g;
 const MIN_FENCE = 4;
 const MAX_SHOWN_LINE = 90;
-const LONGEST_FITTING_WORDS = new RegExp(
-	`(.{1,${MAX_SHOWN_LINE}})(?:\\s+|$)`,
-	"g",
+const FITTING_PIECE = new RegExp(
+	`(.{1,${MAX_SHOWN_LINE}})(?:\\s+|$)|(.{1,${MAX_SHOWN_LINE}})(?!\\p{M})`,
+	"gu",
 );
 
 export const bullets = (items: readonly string[]) =>
@@ -21,7 +21,7 @@ export const section = (title: string, ...paragraphs: readonly string[]) =>
 const wrapped = (line: string) =>
 	line.length <= MAX_SHOWN_LINE
 		? line
-		: line.replace(LONGEST_FITTING_WORDS, "$1\n").trimEnd();
+		: line.replace(FITTING_PIECE, "$1$2\n").trimEnd();
 
 /**
  * A party's words as a text block, which Kleros's page shows in fixed-width letters without giving effect to

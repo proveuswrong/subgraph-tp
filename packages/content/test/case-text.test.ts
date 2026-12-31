@@ -164,13 +164,21 @@ describe("What a juror reads about a case", () => {
 	});
 
 	it("wraps long lines, which Kleros's page would cut off, but not in the data, and reads any text back", () => {
-		const words = "a record written as one long line ".repeat(20).trim();
-		const text = evidenceDocument.render({ ...evidence, sourceText: words });
-		const [, block = ""] = text.split("## Text of the source");
-		const [, shown = ""] = block.split("````");
-		const lines = shown.trim().split("\n").slice(1);
-		assert.ok(lines.length > 1 && lines.every((line) => line.length <= 90));
-		assert.ok(text.includes(JSON.stringify(words)));
+		const written = "a record written as one long line ".repeat(20).trim();
+		for (const [words, separator] of [
+			[written, " "],
+			["漢".repeat(400), ""],
+			[`${"a".repeat(90)}\u0301b`, ""],
+		] as const) {
+			const text = evidenceDocument.render({ ...evidence, sourceText: words });
+			const [, block = ""] = text.split("## Text of the source");
+			const [, shown = ""] = block.split("````");
+			const lines = shown.trim().split("\n").slice(1);
+			assert.ok(lines.every((line) => line.length <= 90));
+			assert.ok(!lines.some((line) => /^\p{M}/u.test(line)));
+			assert.equal(lines.join(separator), words);
+			assert.ok(text.includes(JSON.stringify(words)));
+		}
 		const manyBackticks = "`a".repeat(100_000);
 		const large = { ...article, body: manyBackticks };
 		assert.deepEqual(
