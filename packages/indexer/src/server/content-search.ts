@@ -1,7 +1,7 @@
 import {
 	type ClaimManifest,
-	ClaimManifestSchema,
 	type ContentClient,
+	claimDocument,
 	isValidCid,
 } from "@truth-post/content";
 import type { Claim, SearchResult } from "@truth-post/sdk";
@@ -38,7 +38,7 @@ export function createContentSearchResolver(
 			return cached;
 		}
 		try {
-			const fetched = await contentClient.fetchJson(cid, ClaimManifestSchema);
+			const fetched = await contentClient.fetchText(cid, claimDocument.read);
 			if (manifestCache.size >= MAX_MANIFEST_CACHE_ENTRIES) {
 				const oldestKey = manifestCache.keys().next().value;
 				if (oldestKey !== undefined) {

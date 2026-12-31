@@ -7,6 +7,7 @@ import {
 	type ArticleBody,
 	type ClaimManifest,
 	cidFromJson,
+	claimDocument,
 	createContentClient,
 } from "@truth-post/content";
 import {
@@ -125,7 +126,9 @@ describe("Verified content search resolver", () => {
 			publishedAt: "2026-12-28T12:00:00Z",
 			tags: ["transit", "lisbon"],
 		};
-		const manifestPub = await contentClient.publishJson(manifest);
+		const manifestPub = await contentClient.publishBytes(
+			(await claimDocument.publish(manifest)).bytes,
+		);
 		const claim = makeClaim(7n, manifestPub.cid);
 
 		gw1.setFaults({ corruptCids: [manifestPub.cid] });

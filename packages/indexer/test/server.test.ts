@@ -6,6 +6,7 @@ import { after, before, describe, it } from "node:test";
 import {
 	type ArticleBody,
 	type ClaimManifest,
+	claimDocument,
 	createContentClient,
 } from "@truth-post/content";
 import { createGatewayServer } from "@truth-post/content/gateway";
@@ -775,7 +776,9 @@ describe("Indexer HTTP server conformance and fault switches", () => {
 				previousManifestCid: null,
 				publishedAt: "2026-12-28T12:00:00Z",
 			};
-			const manifestPub = await contentClient.publishJson(manifest);
+			const manifestPub = await contentClient.publishBytes(
+				(await claimDocument.publish(manifest)).bytes,
+			);
 			const dataset = createTestDataset(100n, manifestPub.cid);
 			const base = createInMemoryReadSource({ ...dataset, manifests: [] });
 			const searchServer = await createIndexerServer({
