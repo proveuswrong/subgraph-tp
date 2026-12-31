@@ -67,13 +67,20 @@ describe("Claim submission linter", () => {
 			manifest,
 			articleBody: article,
 			initialEvidence: [evidence],
-			template: DEFAULT_NEWS_CLAIM_TEMPLATE,
+			template: {
+				...DEFAULT_NEWS_CLAIM_TEMPLATE,
+				fieldValidationRules: {
+					...DEFAULT_NEWS_CLAIM_TEMPLATE.fieldValidationRules,
+					propositions: { description: "A list", mustBeNonEmpty: true },
+					timeframe: { description: "An object", mustBeNonEmpty: true },
+				},
+			},
 			evidencePolicy: DEFAULT_NEWS_EVIDENCE_POLICY,
 		});
 
 		assert.equal(report.canPublish, true);
 		assert.equal(report.errors.length, 0);
-		assert.equal(report.warnings.length, 0);
+		assert.deepEqual(report.warnings, []);
 
 		const warningsFor = (...sourceClasses: string[]) =>
 			lintClaimSubmission({
