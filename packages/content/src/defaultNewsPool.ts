@@ -222,7 +222,7 @@ export const DEFAULT_NEWS_RELEVANCE_POLICY: RelevancePolicy = {
 	coherenceRule:
 		"Drawn curators commit and reveal votes independently. Coherence is evaluated against the last score a jury issued, whether in the round or in an appeal that followed it: the seat-weighted median of that jury's votes: curators within K * max(sigma, epsilon_sigma) of that median are coherent and share the tokens that incoherent votes lose; outliers beyond that band are slashed proportionally in tokens.",
 	nonParticipationRule:
-		"Drawn curators who fail to commit and reveal a valid vote before the reveal window closes lose their curator pay for the round and the stake their seats lock.",
+		"Drawn curators who fail to commit and reveal a valid vote before the reveal window closes lose their curator pay for the round and what is left of the stake their seats lock.",
 	preRevealLeakRule:
 		"Disclosing an exact committed vote and its opening before reveals begin is punishable via a leak proof. A reporter registers a sealed report before reveals begin and proves it before the proof cutoff; the earliest registration that is proved is awarded, confiscating the leaker's stake up to the newspaper's leak penalty multiplier and redirecting any curator pay the leaker earned in the round to the reporter.",
 };
