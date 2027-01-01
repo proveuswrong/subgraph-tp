@@ -29,7 +29,9 @@ are changed here and copied there, never the other way.
 
 The chain holds all canonical protocol state. Content gateways hold documents addressed by the
 hash recorded on chain. An indexer holds a disposable projection that can be rebuilt from chain
-events at any time.
+events at any time. The bindings cover one version of the contracts: a
+deployment of another version needs the revision of this repository made for it, since events this one does
+not know are skipped.
 
 ## Shared library and content
 

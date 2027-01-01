@@ -246,6 +246,69 @@ describe("event-driven projection reducer and store", () => {
 		assert.equal(budget?.lastDebitedAt, withdrawnAt);
 	});
 
+	it("takes a lost lock from the absent curator, credits who shares it and leaves the pool only the rest", () => {
+		const deployment = makeDeployment("dep-absence", 1);
+		const poolId = 1n;
+		const roundId = 1n;
+		const block = 11n;
+		const deposit = 10n * WAD;
+		const lost = 3n * WAD;
+		const remainder = 1n;
+		const stakeEvent = (
+			eventName: string,
+			args: Record<string, unknown>,
+			logIndex: number,
+		) =>
+			decodeOrThrow(
+				deployment,
+				"stakeLedger",
+				eventName,
+				{ poolId, roundId, ...args },
+				block,
+				block,
+				logIndex,
+			);
+		const absent = ADDRESSES.curator1;
+		const sharing = ADDRESSES.curator2;
+		const events = [
+			stakeEvent(
+				"StakeDeposited",
+				{
+					curator: absent,
+					stakeId: 1n,
+					amount: deposit,
+					depositedAfter: deposit,
+					countsFrom: block,
+				},
+				0,
+			),
+			stakeEvent("SeatLocked", { curator: absent, amount: lost }, 1),
+			stakeEvent("LockForfeited", { curator: absent, amount: lost }, 2),
+			stakeEvent(
+				"PenaltyShareAssigned",
+				{ curator: sharing, amount: lost - remainder },
+				3,
+			),
+			stakeEvent("CommitteeRemainderCredited", { amount: remainder }, 4),
+		];
+		const { stakes, budgets, entitlements } = projectDeploymentEvents(
+			deployment,
+			events,
+			{ asOfBlock: block, asOfClock: clockAt(block, block) },
+		);
+		const stake = stakes.find(({ curator }) => curator === absent);
+		assert.equal(stake?.depositedTokens, deposit - lost);
+		assert.equal(stake?.lockedTokens, 0n);
+		const reward = entitlements.find(
+			({ kind }) => kind === "UtilityTokenReward",
+		);
+		assert.deepEqual(
+			[reward?.owner, reward?.amount],
+			[sharing, lost - remainder],
+		);
+		assert.equal(budgets[0]?.utilityTokenBalance, remainder);
+	});
+
 	it("replays protocol events deterministically regardless of input order or duplicate logs", async () => {
 		const deployment = makeDeployment("dep-replay", 1);
 		const poolId = 1n;
@@ -313,6 +376,7 @@ describe("event-driven projection reducer and store", () => {
 					stakeId: 1n,
 					amount: 10n * WAD,
 					depositedAfter: 10n * WAD,
+					countsFrom: t0 + 10n,
 				},
 				12n,
 				t0 + 10n,
@@ -1400,7 +1464,7 @@ describe("event-driven projection reducer and store", () => {
 			decodeOrThrow(
 				deployment,
 				"stakeLedger",
-				"CoherenceRewardAssigned",
+				"PenaltyShareAssigned",
 				{
 					poolId,
 					roundId: 1n,
