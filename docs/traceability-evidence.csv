@@ -5,7 +5,7 @@ BP-0165-a,packages/content/src/documents.ts; packages/content/src/lint.ts,packag
 BP-0210-a,packages/sdk/src/feed.ts,"packages/sdk/test/client.test.ts::serves fixture data covering claim views, challenge reasons, finalized and cancelled rounds, and appeal chains; packages/sdk/test/feed.test.ts::routes challenged, debunked and withdrawn claims out of the main feed"
 BP-0210-b,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::orders main feed by relevance * percentile by default and by relevance only when requested
 BP-0210-c,packages/sdk/src/feed.ts,packages/sdk/test/feed.test.ts::ranks without allocating funds or changing the records it reads
-BP-0250-a,packages/sdk/src/math.ts,packages/sdk/test/math.test.ts::derives roundRewardFloorWei from target size and per-seat fee
+BP-0250-a,packages/sdk/src/math.ts,"packages/sdk/test/math.test.ts::derives roundReserveWei from target size, per-seat fee and the tax rounded up"
 BP-0265-a,packages/sdk/src/chain/pools.ts,
 BP-0266-a,packages/content/src/documents.ts; packages/content/src/client.ts; packages/content/src/gateway.ts,
 BP-0276-a,packages/content/src/documents.ts,"packages/content/test/policy-fields.test.ts::a claim template states its rules, sources, challengeability and amendments"

@@ -246,6 +246,60 @@ describe("event-driven projection reducer and store", () => {
 		assert.equal(budget?.lastDebitedAt, withdrawnAt);
 	});
 
+	it("takes a round's pay and tax from its reserve and returns the rest to the pool", () => {
+		const deployment = makeDeployment("dep-tax", 1);
+		const poolId = 1n;
+		const juryId = 1n;
+		const block = 11n;
+		const paid = 90n;
+		const tax = 5n;
+		const rest = 10n;
+		const reserved = paid + tax + rest;
+		const { budgets, rounds } = projectDeploymentEvents(
+			deployment,
+			[
+				decodeOrThrow(
+					deployment,
+					"relevanceEngine",
+					"RoundOpened",
+					{
+						roundId: 1n,
+						juryId,
+						poolId,
+						itemId: 1n,
+						target: { revision: 1, targetId: zeroHash },
+						snapshotBlock: block,
+						randomnessDeadline: block,
+					},
+					block,
+					block,
+					0,
+				),
+				...[
+					["FeeReserved", { amount: reserved, unencumberedAfter: 0n }],
+					["ReservationEarned", { roundId: 1n, amount: paid }],
+					["CuratorTaxPaid", { feesWei: paid, taxWei: tax, newTokens: 1n }],
+					["ReservationReleased", { amount: rest, unencumberedAfter: rest }],
+				].map(([eventName, args], logIndex) =>
+					decodeOrThrow(
+						deployment,
+						"poolBudgetLedger",
+						eventName as string,
+						{ poolId, juryId, ...(args as Record<string, unknown>) },
+						block,
+						block,
+						logIndex + 1,
+					),
+				),
+			],
+			{ asOfBlock: block, asOfClock: clockAt(block, block) },
+		);
+		const [budget] = budgets;
+		assert.equal(budget?.reservedWei, 0n);
+		assert.equal(budget?.unencumberedWei, rest);
+		assert.equal(rounds[0]?.rewardSummary.unusedEthReserveReturnedWei, rest);
+	});
+
 	it("takes a lost lock from the absent curator, credits who shares it and leaves the pool only the rest", () => {
 		const deployment = makeDeployment("dep-absence", 1);
 		const poolId = 1n;
@@ -285,7 +339,7 @@ describe("event-driven projection reducer and store", () => {
 			stakeEvent("SeatLocked", { curator: absent, amount: lost }, 1),
 			stakeEvent("LockForfeited", { curator: absent, amount: lost }, 2),
 			stakeEvent(
-				"PenaltyShareAssigned",
+				"CommitteeShareAssigned",
 				{ curator: sharing, amount: lost - remainder },
 				3,
 			),
@@ -1464,7 +1518,7 @@ describe("event-driven projection reducer and store", () => {
 			decodeOrThrow(
 				deployment,
 				"stakeLedger",
-				"PenaltyShareAssigned",
+				"CommitteeShareAssigned",
 				{
 					poolId,
 					roundId: 1n,

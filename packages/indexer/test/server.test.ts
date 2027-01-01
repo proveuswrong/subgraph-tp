@@ -106,7 +106,7 @@ function createTestDataset(
 			authorBustSlashBps: 2500,
 			authorChallengeFailedRepReward: 10n,
 		},
-		roundRewardFloorWei: 1_000_000_000_000_000n,
+		roundReserveWei: 3_150_000_000_000_000n,
 		successorPoolId: null,
 		createdBy: AUTHOR,
 		createdAt: 1_700_000_000n,
@@ -226,7 +226,7 @@ function createTestDataset(
 			totalEthServiceFeesWei: settlement.ethFeeWei,
 			unusedEthReserveReturnedWei: 0n,
 		},
-		reservedRoundRewardWei: settlement.ethFeeWei,
+		poolReservedWei: settlement.ethFeeWei,
 		status: "Finalized" as const,
 		cancelReason: null,
 	};
