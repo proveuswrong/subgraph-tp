@@ -193,6 +193,59 @@ describe("event-driven projection reducer and store", () => {
 		assert.equal(settled[0]?.ethFeeWei, 0n);
 	});
 
+	it("lowers a pool's free budget when a sponsor withdraws", () => {
+		const deployment = makeDeployment("dep-sponsor", 1);
+		const poolId = 1n;
+		const paidAt = 11n;
+		const withdrawnAt = 12n;
+		const paid = 5n * WAD;
+		const withdrawn = 3n * WAD;
+		const left = paid - withdrawn;
+		const budgetEvent = (
+			eventName: string,
+			args: Record<string, unknown>,
+			block: bigint,
+		) =>
+			decodeOrThrow(
+				deployment,
+				"poolBudgetLedger",
+				eventName,
+				{ poolId, ...args },
+				block,
+				block,
+				0,
+			);
+		const events = [
+			budgetEvent(
+				"BudgetCredited",
+				{
+					inflow: inflowCode.TopUp,
+					from: ADDRESSES.author,
+					amount: paid,
+					unencumberedAfter: paid,
+				},
+				paidAt,
+			),
+			budgetEvent(
+				"SponsorshipWithdrawn",
+				{
+					sponsor: ADDRESSES.author,
+					receiver: ADDRESSES.receiver1,
+					shares: withdrawn,
+					amount: withdrawn,
+					unencumberedAfter: left,
+				},
+				withdrawnAt,
+			),
+		];
+		const [budget] = projectDeploymentEvents(deployment, events, {
+			asOfBlock: withdrawnAt,
+			asOfClock: clockAt(withdrawnAt, withdrawnAt),
+		}).budgets;
+		assert.equal(budget?.balanceWei, left);
+		assert.equal(budget?.lastDebitedAt, withdrawnAt);
+	});
+
 	it("replays protocol events deterministically regardless of input order or duplicate logs", async () => {
 		const deployment = makeDeployment("dep-replay", 1);
 		const poolId = 1n;
