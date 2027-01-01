@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+	BaseError,
 	createPublicClient,
 	createWalletClient,
 	custom,
 	numberToHex,
+	toFunctionSelector,
 	zeroHash,
 } from "viem";
 import { foundry } from "viem/chains";
@@ -12,6 +14,7 @@ import {
 	computeCommitmentHash,
 	computeLeakSealHash,
 } from "../src/write/hashes.ts";
+import { contractErrorName } from "../src/write/refusal.ts";
 import {
 	NEW_BLOCK_GAS_RESERVE,
 	submitPreparedCall,
@@ -181,4 +184,35 @@ test("a prepared write reaches the signer only after deployment, network and pre
 	cancelled = true;
 	const pending = await submitPreparedCall(request);
 	await assert.rejects(pending.waitForReceipt(), /replaced or cancelled/);
+});
+
+test("a call the node simulates names the contract error it was refused with, and nothing where there is none", async () => {
+	const executionReverted = 3;
+	const refusedWith = async (data: unknown) => {
+		const publicClient = createPublicClient({
+			chain: foundry,
+			transport: custom(
+				{
+					async request() {
+						throw Object.assign(new Error("execution reverted"), {
+							code: executionReverted,
+							data,
+						});
+					},
+				},
+				{ retryCount: 0 },
+			),
+		});
+		const cause = await publicClient
+			.call({ to: "0x0000000000000000000000000000000000000002" })
+			.catch((error: unknown) => error);
+		assert.ok(cause instanceof BaseError);
+		return contractErrorName(cause);
+	};
+	const early = toFunctionSelector("RandomnessUnavailable()");
+	assert.equal(await refusedWith(early), "RandomnessUnavailable");
+	assert.equal(await refusedWith({ data: early }), "RandomnessUnavailable");
+	assert.equal(await refusedWith("0xdeadbeef"), undefined);
+	assert.equal(await refusedWith(undefined), undefined);
+	assert.equal(contractErrorName(new Error("offline")), undefined);
 });

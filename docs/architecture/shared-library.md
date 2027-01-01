@@ -57,6 +57,9 @@ Arbitrum that is an Ethereum number. Confidence is evaluated once, where a claim
 against that number less the blocks of emergency stops; feeds and claim pages use the evaluated value. RPC reads, logs, heads and lag use
 the chain's own number.
 
+The generated bindings also list the errors the contracts declare, which their interfaces partly leave out, so
+`contractErrorName` can name the one a node reports.
+
 Module deadlines run on the protocol's clock, which stands still during an emergency stop. Confidence
 counts no block between the start of a stop and its settlement, which can come after the stop expired. `packages/sdk/src/projection/protocol-clock.ts` derives both from the safeguards' and release directory's
 events, because past state is often unavailable; direct-chain reads ask the safeguards contract.
