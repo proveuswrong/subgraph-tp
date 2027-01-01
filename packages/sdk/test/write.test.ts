@@ -5,6 +5,7 @@ import {
 	createPublicClient,
 	createWalletClient,
 	custom,
+	ExecutionRevertedError,
 	numberToHex,
 	toFunctionSelector,
 	zeroHash,
@@ -187,7 +188,6 @@ test("a prepared write reaches the signer only after deployment, network and pre
 });
 
 test("a call the node simulates names the contract error it was refused with, and nothing where there is none", async () => {
-	const executionReverted = 3;
 	const refusedWith = async (data: unknown) => {
 		const publicClient = createPublicClient({
 			chain: foundry,
@@ -195,7 +195,7 @@ test("a call the node simulates names the contract error it was refused with, an
 				{
 					async request() {
 						throw Object.assign(new Error("execution reverted"), {
-							code: executionReverted,
+							code: ExecutionRevertedError.code,
 							data,
 						});
 					},
